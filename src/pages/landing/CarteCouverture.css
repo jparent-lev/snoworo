@@ -27,3 +27,5 @@
 }
 .carte-couverture__carte--vide p { margin: 0; max-width: 32ch; }
 .carte-couverture__attente { min-height: 420px; }
+.carte-couverture__droite { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.carte-couverture__villes { display: flex; flex-wrap: wrap; gap: 8px; }

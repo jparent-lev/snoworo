@@ -655,8 +655,8 @@ await test("couverture : cases à portée de 2 déneigeurs ou plus, rayon de cha
   assert.ok(deux.length >= 3 && deux.every((c) => c[2] === 2));
   const g = (lat, lng) => geohashLib.encode(lat, lng);
   const lot = db.batch();
-  lot.set(db.doc("users/cvA"), { role: ["deneigeur_x"], addressGeohash: g(46.80, -71.30), rayonKm: 2 });
-  lot.set(db.doc("users/cvB"), { role: ["deneigeur_x"], addressGeohash: g(46.801, -71.301), rayonKm: 2 });
+  lot.set(db.doc("users/cvA"), { role: ["deneigeur_x"], addressGeohash: g(46.80, -71.30), rayonKm: 2, ville: "Villeneuve" });
+  lot.set(db.doc("users/cvB"), { role: ["deneigeur_x"], addressGeohash: g(46.801, -71.301), rayonKm: 2, ville: "Villeneuve" });
   lot.set(db.doc("users/cvJ"), { role: ["deneigeur_x"], addressGeohash: g(46.80, -71.30), rayonKm: 2, parentId: "p" });
   await lot.commit();
   const r = await cv.publierCouvertureMaintenant();
@@ -665,6 +665,8 @@ await test("couverture : cases à portée de 2 déneigeurs ou plus, rayon de cha
   assert.equal(publie.minimum, 2);
   assert.equal(publie.cellules.length % 3, 0);
   assert.ok(!JSON.stringify(publie).includes("cvA"), "aucun identifiant de compte");
+  const villeneuve = publie.villes.find((v) => v.nom === "Villeneuve");
+  assert.ok(villeneuve && villeneuve.cases > 0 && villeneuve.i1 >= villeneuve.i0, "ville pour le filtre, avec son cadre");
 });
 
 console.log("Textos (Twilio)");
