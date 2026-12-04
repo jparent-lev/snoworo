@@ -519,6 +519,24 @@ async function connexion(cle, largeur = 1280) {
     assert.equal(await p.getByPlaceholder("Nom complet").count(), 0);
     await p.screenshot({ path: `${D}/e2e-accueil-ouvert-390.png`, fullPage: true });
   });
+  await test("accueil : carte des zones couvertes, chargée en approchant de la section", async () => {
+    await db.doc("statsPubliques/couverture").set({
+      cellules: [5202, -5478, 2, 5202, -5477, 3, 5203, -5478, 2, 5034, -5664, 2],
+      pasLat: 0.009, pasLon: 0.013, minimum: 2,
+      villes: [{ nom: "Québec", i0: 5202, j0: -5478, i1: 5203, j1: -5477, cases: 3 }, { nom: "Montréal", i0: 5034, j0: -5664, i1: 5034, j1: -5664, cases: 1 }],
+    });
+    await p.goto("http://localhost:4190/");
+    assert.equal(await p.locator(".leaflet-container").count(), 0, "rien de chargé avant d'approcher");
+    await p.locator("#carte").scrollIntoViewIfNeeded();
+    await p.getByRole("heading", { name: "Où nos déneigeurs de quartier se déplacent" }).waitFor();
+    await p.locator(".leaflet-container").waitFor();
+    await p.waitForFunction(() => document.querySelectorAll(".leaflet-overlay-pane path").length === 4);
+    const villes = p.getByRole("radiogroup", { name: "Ville" });
+    assert.equal(await villes.getByRole("radio", { name: "Québec" }).getAttribute("aria-checked"), "true", "la ville la plus couverte d'abord");
+    await villes.getByRole("radio", { name: "Montréal" }).click();
+    await p.getByRole("img", { name: /Montréal/ }).waitFor();
+    assert.equal(await p.locator('#landing-nav a[href="#carte"]').textContent(), "Couverture");
+  });
   await test("accueil : trois vidéos, dont « Snowro en bref » en vedette dans le héros, ouvertes au clic dans un lecteur avec sous-titres, rien de chargé avant", async () => {
     await p.goto("http://localhost:4190/");
     const boutons = p.getByRole("button", { name: /Vidéo avec son/ });

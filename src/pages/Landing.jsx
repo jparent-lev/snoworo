@@ -12,8 +12,31 @@ import VideoSnowro from "../components/VideoSnowro";
 import JeunesDeneigeurs from "./landing/JeunesDeneigeurs";
 import { JEUNES_PILOTE } from "../lib/jeunes";
 
-// Simulation de la carte des zones couvertes (test seulement).
+// Carte des zones couvertes (VITE_CARTE_COUVERTURE) : Leaflet et le fond de
+// carte ne sont chargés que si la section approche de l'écran.
 const CarteCouverture = import.meta.env.VITE_CARTE_COUVERTURE === "1" ? lazy(() => import("./landing/CarteCouverture")) : null;
+
+function SectionCarte() {
+  const [visible, setVisible] = useState(() => !("IntersectionObserver" in window));
+  const [cible, setCible] = useState(null);
+  useEffect(() => {
+    if (!cible || visible) return undefined;
+    const obs = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setVisible(true), { rootMargin: "400px 0px" });
+    obs.observe(cible);
+    return () => obs.disconnect();
+  }, [cible, visible]);
+  return (
+    <section id="carte" className="landing__section" ref={setCible}>
+      {visible ? (
+        <Suspense fallback={<div className="carte-couverture__attente" />}>
+          <CarteCouverture />
+        </Suspense>
+      ) : (
+        <div className="carte-couverture__attente" />
+      )}
+    </section>
+  );
+}
 import {
   CapNeige,
   BancDeNeige,
@@ -74,6 +97,11 @@ export default function Landing() {
             <a href="#comment" onClick={fermerMenu}>Comment ça marche</a>
             <a href="#tableau-de-bord" onClick={fermerMenu}>Tableau de bord</a>
             <a href="#frais" onClick={fermerMenu}>Frais</a>
+            {CarteCouverture && (
+              <a href="#carte" onClick={fermerMenu}>
+                Couverture
+              </a>
+            )}
             <a href="#deneigeur" onClick={fermerMenu}>Déneiger</a>
           </nav>
           <div className="landing__comptes">
@@ -232,14 +260,8 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 5. Zones couvertes (simulation, test seulement) */}
-      {CarteCouverture && (
-        <section className="landing__section">
-          <Suspense fallback={null}>
-            <CarteCouverture />
-          </Suspense>
-        </section>
-      )}
+      {/* 5. Zones couvertes (carte) */}
+      {CarteCouverture && <SectionCarte />}
 
       {/* 6. Devenir déneigeur de quartier */}
       <section id="deneigeur" className="landing__section-pleine-largeur landing__section-terre">
@@ -350,8 +372,7 @@ export default function Landing() {
 
       {/* 10. FAQ (ancre #faq : lien « Aide » du tableau de bord) */}
       <section id="faq" className="landing__section">
-        <h2 className="landing__h2">Les questions qui reviennent</h2>
-        <FaqAccordion />
+        <FaqAccordion titre={<h2 className="landing__h2">Les questions qui reviennent</h2>} />
       </section>
 
       {/* 11. À propos */}

@@ -647,6 +647,28 @@ await test("nouvelle demande : rayon d'opération respecté ; sans rayon choisi,
   assert.equal(al.horsRayon({ rayonKm: 2, parentId: "p" }, 4), false, "jeune : règles du parent");
 });
 
+await test("couverture : cases à portée de 2 déneigeurs ou plus, rayon de chacun, jamais d'identifiant", async () => {
+  const cv = await import(`${REPO}functions/src/couverture.js`);
+  const seul = cv.zonesCouvertes([{ lat: 46.83, lon: -71.22, rayonKm: 3 }]);
+  assert.deepEqual(seul, [], "un seul déneigeur : rien de publié");
+  const deux = cv.zonesCouvertes([{ lat: 46.83, lon: -71.22, rayonKm: 1 }, { lat: 46.831, lon: -71.221, rayonKm: 1 }]);
+  assert.ok(deux.length >= 3 && deux.every((c) => c[2] === 2));
+  const g = (lat, lng) => geohashLib.encode(lat, lng);
+  const lot = db.batch();
+  lot.set(db.doc("users/cvA"), { role: ["deneigeur_x"], addressGeohash: g(46.80, -71.30), rayonKm: 2, ville: "Villeneuve" });
+  lot.set(db.doc("users/cvB"), { role: ["deneigeur_x"], addressGeohash: g(46.801, -71.301), rayonKm: 2, ville: "Villeneuve" });
+  lot.set(db.doc("users/cvJ"), { role: ["deneigeur_x"], addressGeohash: g(46.80, -71.30), rayonKm: 2, parentId: "p" });
+  await lot.commit();
+  const r = await cv.publierCouvertureMaintenant();
+  assert.ok(r.cellules > 0);
+  const publie = (await db.doc("statsPubliques/couverture").get()).data();
+  assert.equal(publie.minimum, 2);
+  assert.equal(publie.cellules.length % 3, 0);
+  assert.ok(!JSON.stringify(publie).includes("cvA"), "aucun identifiant de compte");
+  const villeneuve = publie.villes.find((v) => v.nom === "Villeneuve");
+  assert.ok(villeneuve && villeneuve.cases > 0 && villeneuve.i1 >= villeneuve.i0, "ville pour le filtre, avec son cadre");
+});
+
 console.log("Textos (Twilio)");
 const sms = await import(`${REPO}functions/src/sms.js`);
 const tel = await import(`${REPO}functions/src/telephone.js`);
@@ -1011,6 +1033,12 @@ const env = await initializeTestEnvironment({ projectId: "demo-snowro", firestor
 const c1 = env.authenticatedContext("client1").firestore();
 const d1 = env.authenticatedContext("den1").firestore();
 const d3 = env.authenticatedContext("den3").firestore();
+await test("carte de l'accueil : lisible sans connexion, jamais modifiable ; les autres statistiques restent privées", async () => {
+  const anonyme = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(anonyme, "statsPubliques/couverture")));
+  await assertFails(getDoc(doc(anonyme, "statsPubliques/autre")));
+  await assertFails(setDoc(doc(c1, "statsPubliques/couverture"), { cellules: [] }));
+});
 await test("users : lecture de sa fiche seulement", async () => {
   await assertSucceeds(getDoc(doc(c1, "users/client1")));
   await assertFails(getDoc(doc(c1, "users/den1")));

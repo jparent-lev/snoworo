@@ -9,11 +9,6 @@
   border: 1px solid var(--color-bordure);
 }
 .carte-couverture__texte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.carte-couverture__simulation {
-  align-self: flex-start;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--color-ardoise); border: 1.5px dashed var(--color-ardoise); border-radius: 999px; padding: 4px 10px;
-}
 .carte-couverture__carte {
   height: 420px; border-radius: 14px; overflow: hidden; z-index: 0;
   border: 1px solid var(--color-bordure);
@@ -26,3 +21,11 @@
   .carte-couverture { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
   .carte-couverture__carte { height: 340px; }
 }
+.carte-couverture__carte--vide {
+  display: grid; place-items: center; text-align: center; padding: 24px;
+  background: var(--color-lin); color: var(--color-texte-secondaire); font-weight: 700;
+}
+.carte-couverture__carte--vide p { margin: 0; max-width: 32ch; }
+.carte-couverture__attente { min-height: 420px; }
+.carte-couverture__droite { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.carte-couverture__villes { display: flex; flex-wrap: wrap; gap: 8px; }
