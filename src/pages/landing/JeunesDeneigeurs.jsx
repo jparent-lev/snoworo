@@ -3,7 +3,7 @@ import { Icone } from "./Decors";
 import "./JeunesDeneigeurs.css";
 
 // Accueil, projet pilote des jeunes déneigeurs (14 à 17 ans), affiché
-// seulement quand VITE_JEUNES_PILOTE=1 (test.snowro.com). S'adresse au parent :
+// seulement quand VITE_JEUNES_PILOTE=1 (test et production depuis le 4 décembre 2026). S'adresse au parent :
 // c'est lui qui ouvre le compte, invite son jeune et fixe les règles
 // (docs/jeunes.md). Rien ici ne promet plus que ce que l'app fait vraiment.
 const MECANISMES = [
