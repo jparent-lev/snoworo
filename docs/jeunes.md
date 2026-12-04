@@ -1,7 +1,8 @@
-# Jeunes déneigeurs : projet pilote (test seulement)
+# Jeunes déneigeurs : projet pilote
 
-Activé par `JEUNES_PILOTE=true` (functions/.env.snowro-test, .env.local) et
-`VITE_JEUNES_PILOTE=1` (.env.test, .env.emulateurs). Absent de la production.
+Activé par `JEUNES_PILOTE=true` (functions/.env.snowro-test,
+functions/.env.snowro-app, .env.local) et `VITE_JEUNES_PILOTE=1` (.env.test,
+.env.production, .env.emulateurs). Ouvert en production le 4 décembre 2026.
 
 ## Pourquoi le parent est titulaire
 
