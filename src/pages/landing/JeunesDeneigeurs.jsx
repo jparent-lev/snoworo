@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import VideoSnowro from "../../components/VideoSnowro";
 import { Icone } from "./Decors";
 import "./JeunesDeneigeurs.css";
 
@@ -45,6 +46,7 @@ export default function JeunesDeneigeurs() {
             jeune et vous fixez ses règles une seule fois. Il choisit ses demandes, vous êtes avisé de chacune, et les
             paiements arrivent chez vous.
           </p>
+          <VideoSnowro video="jeunes" libelle="Voir comment inscrire votre jeune" className="landing__video jeunes-accueil__video" />
           <div className="jeunes-accueil__cta">
             <Link to="/inscription" data-mesure="section_jeunes" className="landing__bouton-primaire landing__bouton-neige landing__bouton-neige--b">
               Inscrire mon jeune
