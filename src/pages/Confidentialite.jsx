@@ -55,7 +55,7 @@ export default function Confidentialite() {
           déduisons la position, le début du code postal et la ville. L'adresse exacte d'une demande n'est montrée
           qu'au déneigeur de quartier qui l'accepte; avant, les autres ne voient qu'une zone approximative et la
           distance. L'adresse de service d'un déneigeur n'est montrée à personne : elle sert seulement à lui
-          montrer les demandes de sa ville. Pendant que vous saisissez une adresse, le texte saisi est envoyé à Google
+          montrer les demandes de sa ville, à l'intérieur du rayon d'opération qu'il choisit. Pendant que vous saisissez une adresse, le texte saisi est envoyé à Google
           pour vous proposer des adresses existantes. Si vous choisissez « Utiliser ma position », votre position n'est
           lue qu'à ce moment-là, jamais en arrière-plan.
         </li>

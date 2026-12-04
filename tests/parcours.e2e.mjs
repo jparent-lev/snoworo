@@ -29,8 +29,8 @@ const g7 = (lat, lng) => geohash.encode(lat, lng).slice(0, 7);
 // ---- Données ----
 const comptes = {
   mireille: { email: "mireille@test.ca", nom: "Mireille Gagnon", role: ["donneur_ouvrage"] },
-  marc: { email: "marc@test.ca", nom: "Marc Tremblay", role: ["deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: geohash.encode(46.8263, -71.2206), ratingAvg: 4.8, ratingCount: 20, nbJobsCompletees: 23 },
-  julie: { email: "julie@test.ca", nom: "Julie Lavoie", role: ["donneur_ouvrage", "deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: geohash.encode(46.83, -71.21), ratingAvg: 4.9, ratingCount: 35, nbJobsCompletees: 41 },
+  marc: { email: "marc@test.ca", nom: "Marc Tremblay", role: ["deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: geohash.encode(46.8263, -71.2206), rayonKm: 5, ratingAvg: 4.8, ratingCount: 20, nbJobsCompletees: 23 },
+  julie: { email: "julie@test.ca", nom: "Julie Lavoie", role: ["donneur_ouvrage", "deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: geohash.encode(46.83, -71.21), rayonKm: 5, ratingAvg: 4.9, ratingCount: 35, nbJobsCompletees: 41 },
   paul: { email: "paul@test.ca", nom: "Paul Bergeron", role: ["donneur_ouvrage"] },
   zoe: { email: "zoe@test.ca", nom: "Zoé Fermé", role: ["donneur_ouvrage"] },
   nora: { email: "nora@test.ca", nom: "Nora Nouvelle", role: ["donneur_ouvrage"], nonConfirme: true },
@@ -127,6 +127,22 @@ async function connexion(cle, largeur = 1280) {
     assert.equal(await p.locator(".rangee").nth(1).locator(".carte-job").count(), 1);
     await p.getByRole("tab", { name: "Toutes" }).nth(1).click();
     await p.selectOption(".rangee__tri select", "proches");
+  });
+  await test("Marc : rayon de 1 km, la demande de Saint-Roch (1,7 km) disparaît ; retour à 5 km", async () => {
+    const changerRayon = async (km) => {
+      await p.goto("http://localhost:4190/parametres#rayon");
+      await p.getByRole("radiogroup", { name: "Rayon d'opération" }).getByRole("radio", { name: `${km} km` }).click();
+      await p.getByText(`${km} km autour de votre adresse`).waitFor();
+      // Attendre l'écriture côté serveur avant de quitter la page.
+      for (let i = 0; i < 50 && (await db.doc(`users/${uid.marc}`).get()).data().rayonKm !== km; i++) await p.waitForTimeout(100);
+      await p.goto("http://localhost:4190/tableau-de-bord");
+    };
+    await changerRayon(1);
+    await p.getByText("Vous déneigez à Québec, dans un rayon de 1 km").waitFor();
+    await p.waitForFunction(() => document.querySelectorAll(".rangee")[1]?.querySelectorAll(".carte-job").length === 3);
+    assert.ok(!(await p.locator(".rangee").nth(1).locator(".carte-job__titre").allTextContents()).includes("Toiture de cabanon"));
+    await changerRayon(5);
+    await p.waitForFunction(() => document.querySelectorAll(".rangee")[1]?.querySelectorAll(".carte-job").length === 4);
   });
   await p.screenshot({ path: `${D}/e2e-marc-1280.png`, fullPage: true });
   await test("Ordinateur : liens d'aide au pied ; menu de profil (Paramètres, Se déconnecter) ; plus de déconnexion dans Paramètres", async () => {
@@ -492,9 +508,8 @@ async function connexion(cle, largeur = 1280) {
   const p = await ctx.newPage();
   pageCourante = p;
   await test("accueil ouvert : les appels à l'action mènent à la création de compte, plus de liste d'attente", async () => {
-    await db.doc("statsPubliques/villes").set({ villes: [{ nom: "Québec", deneigeurs: 14 }], seuil: 10 });
     await p.goto("http://localhost:4190/");
-    await p.getByRole("list", { name: "Déneigeurs de quartier par ville" }).getByText("Québec 14").waitFor();
+    await p.getByRole("link", { name: "Publier une demande" }).waitFor();
     assert.equal(await p.getByRole("link", { name: "Publier une demande" }).getAttribute("href"), "/inscription");
     assert.equal(await p.getByRole("link", { name: "Créer un compte" }).first().getAttribute("href"), "/inscription");
     assert.equal(await p.getByRole("link", { name: "Devenir déneigeur de quartier" }).first().getAttribute("href"), "/inscription");
@@ -586,11 +601,11 @@ async function connexion(cle, largeur = 1280) {
     await p.getByRole("checkbox", { name: /Je veux déneiger/ }).click();
     await p.getByRole("button", { name: "Continuer" }).click();
     // Étapes de démarrage : liste numérotée, pastille sur « Paramètres ».
-    const etapes = p.getByRole("region", { name: "Une étape avant de commencer" });
+    const etapes = p.getByRole("region", { name: "2 étapes avant de commencer" });
     await etapes.waitFor();
     const libelles = await etapes.locator("li b").allTextContents();
-    assert.deepEqual(libelles, ["Ajouter votre adresse de service", "Vérifier votre cellulaire"]);
-    assert.equal(await p.getByLabel("1 étape à faire").textContent(), "1");
+    assert.deepEqual(libelles, ["Ajouter votre adresse de service", "Choisir votre rayon d'opération", "Vérifier votre cellulaire"]);
+    assert.equal(await p.getByLabel("2 étapes à faire").textContent(), "2");
     await p.screenshot({ path: `${D}/e2e-etapes-demarrage-390.png`, fullPage: true });
     // Bouton-lien lisible au survol (texte clair sur fond argile).
     const bouton = etapes.getByRole("link", { name: "Ajouter mon adresse" });
@@ -607,6 +622,17 @@ async function connexion(cle, largeur = 1280) {
     });
     const { uid: idLeo } = await auth.getUserByEmail("leo@test.ca");
     assert.deepEqual((await db.doc(`users/${idLeo}`).get()).data().role, ["deneigeur_x"]);
+  });
+  await test("rayon d'opération : choisi en un clic dans Paramètres, l'étape disparaît", async () => {
+    const rayons = p.getByRole("radiogroup", { name: "Rayon d'opération" });
+    await rayons.getByRole("radio", { name: "3 km" }).click();
+    await p.getByText("3 km autour de votre adresse").waitFor();
+    assert.equal(await rayons.getByRole("radio", { name: "3 km" }).getAttribute("aria-checked"), "true");
+    const { uid: idLeo } = await auth.getUserByEmail("leo@test.ca");
+    for (let i = 0; i < 50 && (await db.doc(`users/${idLeo}`).get()).data().rayonKm !== 3; i++) await p.waitForTimeout(100);
+    assert.equal((await db.doc(`users/${idLeo}`).get()).data().rayonKm, 3);
+    await p.getByLabel("1 étape à faire").waitFor();
+    await p.screenshot({ path: `${D}/e2e-rayon-390.png`, fullPage: false });
   });
   await ctx.close();
 }
@@ -906,7 +932,7 @@ async function connexion(cle, largeur = 1280) {
   const maison = geohash.encode(46.8263, -71.2206);
   const parent = await auth.createUser({ email: "pauline@test.ca", password: "motdepasse", displayName: "Pauline Parent", emailVerified: true });
   await new Promise((r) => setTimeout(r, 1500));
-  await db.doc(`users/${parent.uid}`).set({ displayName: "Pauline Parent", email: "pauline@test.ca", role: ["deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: maison }, { merge: true });
+  await db.doc(`users/${parent.uid}`).set({ displayName: "Pauline Parent", email: "pauline@test.ca", role: ["deneigeur_x"], ville: "Québec", villeGeoId: "ID_QUEBEC", addressGeohash: maison, rayonKm: 5 }, { merge: true });
   comptes.pauline = { email: "pauline@test.ca" };
   uid.pauline = parent.uid;
   const { p, ctx } = await connexion("pauline", 390);

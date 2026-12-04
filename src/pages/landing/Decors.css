@@ -143,56 +143,6 @@
 .decor-icone__plein-ocre { fill: var(--color-ocre); }
 .decor-icone__plein-terre { fill: var(--color-terre); stroke: none; }
 
-/* ---- Carte des villes ---- */
-
-.decor-villes {
-  display: block;
-  width: 100%;
-  max-width: 380px;
-  height: auto;
-  margin: 2px 0 -4px;
-  overflow: visible;
-}
-
-.decor-villes__fleuve {
-  fill: none;
-  stroke: var(--color-lin);
-  stroke-width: 14;
-  stroke-linecap: round;
-}
-
-.decor-villes__epingle path { fill: var(--color-argile); }
-.decor-villes__centre { fill: var(--color-surface-carte); }
-
-.decor-villes__nom {
-  font-family: var(--font-corps);
-  font-size: 12px;
-  font-weight: 700;
-  fill: var(--color-texte-secondaire);
-}
-
-.decor-villes__fantome path {
-  fill: var(--color-surface-carte);
-  stroke: var(--color-ardoise);
-  stroke-width: 1.6;
-  stroke-dasharray: 3 2.5;
-}
-
-.decor-villes__fantome .decor-villes__centre { fill: var(--color-ardoise); }
-.decor-villes__fantome .decor-villes__nom { fill: var(--color-ardoise); }
-
-.decor-villes__halo {
-  fill: var(--color-ardoise);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.decor-villes__epingle {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
 /* ---- Aperçu des zones Pro ---- */
 
 .decor-zones {
@@ -334,8 +284,6 @@
   .decor-onde--2 { animation-delay: 1.2s; }
   .decor-epingle-tombe { animation: decor-epingle 4s ease-in-out infinite; }
   .decor-pastille-pop { animation: decor-pop 4s ease-out infinite; }
-  .decor-villes__epingle { animation: decor-villes-epingle 7s ease-out infinite backwards; }
-  .decor-villes__halo { animation: decor-halo 2.2s ease-out infinite; }
 }
 
 @keyframes decor-chute {
@@ -362,18 +310,4 @@
   18% { transform: scale(1.15); }
   24%, 84% { transform: scale(1); }
   94%, 100% { transform: scale(0); }
-}
-
-/* Les trois villes apparaissent l'une après l'autre (animation-delay), comme
-   des adresses qui s'inscrivent, puis la boucle recommence. */
-@keyframes decor-villes-epingle {
-  0% { transform: translateY(-12px) scale(0.6); opacity: 0; }
-  8% { transform: translateY(0) scale(1.08); opacity: 1; }
-  12%, 86% { transform: translateY(0) scale(1); opacity: 1; }
-  94%, 100% { transform: translateY(0) scale(0.6); opacity: 0; }
-}
-
-@keyframes decor-halo {
-  from { opacity: 0.28; transform: scale(0.7); }
-  to { opacity: 0; transform: scale(1.8); }
 }

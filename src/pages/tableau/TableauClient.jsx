@@ -93,7 +93,7 @@ export default function TableauClient({ conversation, onConversationFermee }) {
           onFiltre={setFiltre}
           vide={
             enCours.length === 0
-              ? "Aucune demande en cours. Publiez-en une : les déneigeurs de quartier de votre ville en sont avisés immédiatement."
+              ? "Aucune demande en cours. Publiez-en une : les déneigeurs de quartier de votre secteur en sont avisés immédiatement."
               : "Rien dans cette catégorie pour l'instant."
           }
         >

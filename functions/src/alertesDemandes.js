@@ -13,6 +13,8 @@ import { SECRETS_SMS, envoyerTexto, peutRecevoirTextos } from "./sms.js";
 // qu'une demande est publiée (« Les déneigeurs de quartier disponibles dans
 // votre secteur sont avertis tout de suite », accueil).
 // - Destinataires : rôle déneigeur, même villeGeoId (jamais une autre ville),
+//   et la demande à l'intérieur de son rayon d'opération (users.rayonKm) ;
+//   sans rayon encore choisi, toute la ville, comme avant le rayon,
 //   courriel connu, avertissements non désactivés dans Paramètres
 //   (alertesDemandesCourriel: false), sauf la personne qui publie.
 // - Pas de rafale : au plus un courriel par déneigeur toutes les 20 minutes
@@ -44,6 +46,14 @@ export function distanceKm(hashA, hashB) {
   const dLng = rad(b.longitude - a.longitude);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+// Rayon d'opération (src/lib/rayon.js) : le jeune suit les règles de son
+// parent (horsRegles) ; distance inconnue ou rayon pas encore choisi : averti.
+export const RAYONS_KM = [1, 2, 3, 5, 10, 20];
+export function horsRayon(u, km) {
+  if (u.parentId || km == null || !RAYONS_KM.includes(u.rayonKm)) return false;
+  return km > u.rayonKm;
 }
 
 export function composerAlerte({ prenom, demande, montantDeneigeur, km, lien, ville }) {
@@ -104,6 +114,7 @@ export const avertirDeneigeursNouvelleDemande = onDocumentCreated(
       if (!parCourriel && !parTexto) continue;
       if (maintenant - (u.derniereAlerteDemandeAt?.toMillis?.() ?? 0) < DELAI_ENTRE_ALERTES_MS) continue;
       const km = distanceKm(u.addressGeohash, demande.adresseGeohash);
+      if (horsRayon(u, km)) continue;
       let averti = false;
       if (parCourriel) {
         const { sujet, html, texte } = composerAlerte({

@@ -287,35 +287,6 @@ export function Icone({ nom, className = "" }) {
   );
 }
 
-/* ---- Villes émergentes : le fleuve et les épingles ---- */
-
-function Epingle({ x, y, nom, delai, fantome = false }) {
-  return (
-    <g className={fantome ? "decor-villes__fantome" : "decor-villes__epingle"} style={{ animationDelay: `${delai}s` }}>
-      {fantome && <circle cx={x} cy={y - 9} r="13" className="decor-villes__halo" />}
-      <path
-        d={`M${x} ${y} C${x - 6} ${y - 7} ${x - 7} ${y - 11} ${x - 7} ${y - 13} A7 7 0 0 1 ${x + 7} ${y - 13} C${x + 7} ${y - 11} ${x + 6} ${y - 7} ${x} ${y} Z`}
-      />
-      <circle cx={x} cy={y - 13} r="2.6" className="decor-villes__centre" />
-      <text x={x} y={y + 14} textAnchor="middle" className="decor-villes__nom">
-        {nom}
-      </text>
-    </g>
-  );
-}
-
-export function CarteVilles() {
-  return (
-    <svg className="decor-villes" viewBox="0 0 320 124" aria-hidden="true">
-      <path d="M-5 112 C60 102 92 88 132 78 S212 56 252 42 S300 24 325 16" className="decor-villes__fleuve" />
-      <Epingle x={62} y={92} nom="Montréal" delai={0} />
-      <Epingle x={152} y={66} nom="Trois-Rivières" delai={0.5} />
-      <Epingle x={258} y={34} nom="Québec" delai={1} />
-      <Epingle x={214} y={104} nom="la vôtre ?" delai={0} fantome />
-    </svg>
-  );
-}
-
 /* ---- Snowro Pro : aperçu d'un tableau de zones ---- */
 
 // Intensité de la demande par zone (0 à 4), valeurs d'exemple.

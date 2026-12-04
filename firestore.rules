@@ -40,6 +40,12 @@ service cloud.firestore {
               'parentId', 'jeune', 'jeunes', 'suspect', 'relancesCompte'];
     }
 
+    // Rayon d'opération du déneigeur (src/lib/rayon.js) : absent, ou une des
+    // valeurs proposées. Il filtre ses avis de nouvelles demandes (serveur).
+    function rayonValide() {
+      return !('rayonKm' in request.resource.data) || request.resource.data.rayonKm in [1, 2, 3, 5, 10, 20];
+    }
+
     function abonneProActif() {
       return estConnecte() &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.proSubscription.status == 'active';
@@ -58,9 +64,9 @@ service cloud.firestore {
     // recopié dans la demande au moment où c'est pertinent.
     match /users/{userId} {
       allow read: if estProprietaire(userId);
-      allow create: if estProprietaire(userId) &&
+      allow create: if estProprietaire(userId) && rayonValide() &&
         !request.resource.data.keys().hasAny(champsProteges());
-      allow update: if estProprietaire(userId) &&
+      allow update: if estProprietaire(userId) && rayonValide() &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(champsProteges());
       allow delete: if false;
 
@@ -121,14 +127,6 @@ service cloud.firestore {
     // Empreinte du code seulement, gérée par functions/src/telephone.js.
     match /verificationsTelephone/{document} {
       allow read, write: if false;
-    }
-
-    // ---- statsPubliques (compteur de l'accueil) ----
-    // Nombre de déneigeurs par ville, seulement à partir de 10 ; lisible par
-    // tous (accueil sans connexion), écrit par publierVillesPubliques.
-    match /statsPubliques/{document} {
-      allow read: if true;
-      allow write: if false;
     }
 
     // ---- limitesTelephone (compteurs anti-abus des codes par texto) ----

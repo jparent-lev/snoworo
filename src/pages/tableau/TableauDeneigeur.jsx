@@ -11,6 +11,7 @@ import { decoderGeohash, distanceMetres } from "../../lib/geo";
 import { dateCourte, debutSemaine, echeance, estAujourdhui, heure, ilYa, millis, moment } from "../../lib/temps";
 import Rangee from "../../components/Rangee";
 import EtapesDemarrage from "../../components/EtapesDemarrage";
+import { libelleRayon, rayonValide } from "../../lib/rayon";
 import { jourLocal, respecteRegles, resumeRegles } from "../../lib/jeunes";
 import PrevisionNeige from "../../components/PrevisionNeige";
 import { CRITERES, EncartVideo, Modale, ModaleSignalement, noteTexte } from "./elements";
@@ -99,14 +100,20 @@ export default function TableauDeneigeur({ conversation, onConversationFermee })
     return ouvertes.filter((d) => respecteRegles(d, { regles: jeune.regles, maison: geohashService, parJour }));
   }, [ouvertes, jobs, parentId, reglesJeune, geohashService]);
 
-  const demandes = useMemo(() => {
+  // Rayon d'opération (src/lib/rayon.js) : obligatoire pour l'adulte ; tant
+  // qu'il manque, la liste des demandes reste masquée (étape de démarrage).
+  const rayonKm = parentId ? null : rayonValide(profile?.rayonKm) ? profile.rayonKm : null;
+  const listeVisible = Boolean(villeGeoId) && (Boolean(parentId) || rayonKm !== null);
+  const dansLeRayon = useMemo(() => {
     const depart = geohashService ? decoderGeohash(geohashService) : null;
-    const garde = FILTRES_DEMANDES.find((f) => f.cle === filtreDemandes).garde;
     return ouvertesPermises
-      .filter((d) => d.donneurOuvrageId !== user.uid && garde(d))
       .map((d) => ({ ...d, distanceM: depart && d.adresseGeohash ? distanceMetres(depart, decoderGeohash(d.adresseGeohash)) : null }))
-      .sort(TRIS.find((t) => t.cle === tri).comparer);
-  }, [ouvertesPermises, geohashService, filtreDemandes, tri, user.uid]);
+      .filter((d) => d.donneurOuvrageId !== user.uid && (rayonKm === null || d.distanceM === null || d.distanceM <= rayonKm * 1000));
+  }, [ouvertesPermises, geohashService, rayonKm, user.uid]);
+  const demandes = useMemo(() => {
+    const garde = FILTRES_DEMANDES.find((f) => f.cle === filtreDemandes).garde;
+    return dansLeRayon.filter(garde).sort(TRIS.find((t) => t.cle === tri).comparer);
+  }, [dansLeRayon, filtreDemandes, tri]);
 
   const prenom = (profile?.displayName || "").split(" ")[0];
   const nbJobs = profile?.nbJobsCompletees ?? 0;
@@ -116,7 +123,11 @@ export default function TableauDeneigeur({ conversation, onConversationFermee })
       <div className="tableau__salut">
         <div>
           <h1>Bonjour{prenom ? ` ${prenom}` : ""}</h1>
-          <p>{profile?.ville ? `Vous déneigez à ${profile.ville}` : "Ajoutez votre adresse de service pour voir les demandes"}</p>
+          <p>
+            {profile?.ville
+              ? `Vous déneigez à ${profile.ville}${rayonKm ? `, dans un rayon de ${libelleRayon(rayonKm)}` : ""}`
+              : "Ajoutez votre adresse de service pour voir les demandes"}
+          </p>
         </div>
         <PrevisionNeige villeGeoId={villeGeoId} />
       </div>
@@ -205,7 +216,7 @@ export default function TableauDeneigeur({ conversation, onConversationFermee })
         </Rangee>
       )}
 
-      {villeGeoId && (
+      {listeVisible && (
         <Rangee
           titre="Demandes près de chez vous"
           compte={demandes.length}
@@ -216,9 +227,9 @@ export default function TableauDeneigeur({ conversation, onConversationFermee })
           vide={
             parentId
               ? "Aucune demande qui respecte tes règles pour l'instant."
-              : ouvertes.length
+              : dansLeRayon.length
                 ? "Aucune demande avec ce filtre."
-                : `Aucune demande ouverte à ${profile.ville} pour l'instant.`
+                : `Aucune demande ouverte dans votre rayon de ${libelleRayon(rayonKm)} pour l'instant.`
           }
         >
           {demandes.map((d) => (
