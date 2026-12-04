@@ -519,6 +519,15 @@ async function connexion(cle, largeur = 1280) {
     assert.equal(await p.getByPlaceholder("Nom complet").count(), 0);
     await p.screenshot({ path: `${D}/e2e-accueil-ouvert-390.png`, fullPage: true });
   });
+  await test("accueil : carte des zones couvertes, chargée en approchant de la section", async () => {
+    await db.doc("statsPubliques/couverture").set({ cellules: [5202, -5478, 2, 5202, -5477, 3, 5203, -5478, 2], pasLat: 0.009, pasLon: 0.013, minimum: 2 });
+    await p.goto("http://localhost:4190/");
+    assert.equal(await p.locator(".leaflet-container").count(), 0, "rien de chargé avant d'approcher");
+    await p.locator("#carte").scrollIntoViewIfNeeded();
+    await p.getByRole("heading", { name: "Où nos déneigeurs de quartier se déplacent" }).waitFor();
+    await p.locator(".leaflet-container").waitFor();
+    await p.waitForFunction(() => document.querySelectorAll(".leaflet-overlay-pane path").length === 3);
+  });
   await test("accueil : trois vidéos, dont « Snowro en bref » en vedette dans le héros, ouvertes au clic dans un lecteur avec sous-titres, rien de chargé avant", async () => {
     await p.goto("http://localhost:4190/");
     const boutons = p.getByRole("button", { name: /Vidéo avec son/ });
