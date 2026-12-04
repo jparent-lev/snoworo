@@ -8,6 +8,8 @@ import "./AuthForm.css";
 import { mesurer } from "../lib/mesure";
 import { envoyerConfirmationCourriel } from "../lib/courriel";
 import { JEUNES_PILOTE } from "../lib/jeunes";
+import BoutonGoogle from "../components/BoutonGoogle";
+import { CONNEXION_GOOGLE } from "../lib/google";
 
 const DELAI_MINIMAL_MS = 2500;
 
@@ -60,6 +62,14 @@ export default function Signup() {
     <div className="auth-form__page">
       <form className="auth-form__carte" onSubmit={onSubmit}>
         <h1 className="auth-form__titre">Créer un compte</h1>
+        {CONNEXION_GOOGLE && (
+          <>
+            <BoutonGoogle onConnecte={() => navigate("/tableau-de-bord")} />
+            <div className="auth-form__separateur">
+              <span>ou avec votre courriel</span>
+            </div>
+          </>
+        )}
         <label className="auth-form__champ">
           Nom
           <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
@@ -85,7 +95,7 @@ export default function Signup() {
         </label>
         {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
         <p className="auth-form__mention">
-          En créant un compte, vous confirmez avoir 18 ans ou plus et acceptez les{" "}
+          En créant un compte{CONNEXION_GOOGLE ? ", avec Google ou votre courriel," : ""} vous confirmez avoir 18 ans ou plus et acceptez les{" "}
           <Link to="/conditions">conditions d'utilisation</Link>. Nous traitons vos renseignements selon notre{" "}
           <Link to="/confidentialite">politique de confidentialité</Link>.
           {JEUNES_PILOTE && " Les jeunes de 14 à 17 ans ne s'inscrivent pas ici : un parent les invite depuis son compte."}

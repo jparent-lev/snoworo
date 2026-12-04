@@ -1,0 +1,19 @@
+/* « Continuer avec Google » (src/components/BoutonGoogle.jsx). */
+.bouton-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #dadce0;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: var(--font-corps);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bouton-google:hover { background: #f8f9fa; }
+.bouton-google:disabled { opacity: 0.7; cursor: default; }
