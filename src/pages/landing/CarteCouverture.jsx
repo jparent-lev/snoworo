@@ -143,7 +143,7 @@ export default function CarteCouverture() {
           Où nos déneigeurs de quartier se déplacent
         </h3>
         <p className="landing__p">
-          Chaque zone colorée est à portée d'au moins deux déneigeurs inscrits.
+          Chaque zone colorée est à portée de quelques déneigeurs inscrits.
           Plus la couleur est foncée, plus votre demande a de chances de trouver
           preneur vite.
         </p>
@@ -192,7 +192,7 @@ export default function CarteCouverture() {
         {vide ? (
           <div className="carte-couverture__carte carte-couverture__carte--vide">
             <p>
-              La carte s'affichera dès que deux déneigeurs de quartier
+              La carte s'affichera dès que quelques déneigeurs de quartier
               couvriront un même secteur.
             </p>
           </div>
