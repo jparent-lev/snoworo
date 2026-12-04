@@ -46,7 +46,6 @@ export default function JeunesDeneigeurs() {
             jeune et vous fixez ses règles une seule fois. Il choisit ses demandes, vous êtes avisé de chacune, et les
             paiements arrivent chez vous.
           </p>
-          <VideoSnowro video="jeunes" libelle="Voir comment inscrire votre jeune" className="landing__video jeunes-accueil__video" />
           <div className="jeunes-accueil__cta">
             <Link to="/inscription" data-mesure="section_jeunes" className="landing__bouton-primaire landing__bouton-neige landing__bouton-neige--b">
               Inscrire mon jeune
@@ -57,30 +56,8 @@ export default function JeunesDeneigeurs() {
           </div>
         </div>
 
-        {/* Aperçu de ce que le parent voit : règles et avis. Exemple fictif. */}
-        <div className="jeunes-accueil__apercu" aria-hidden="true">
-          <div className="jeunes-accueil__fiche">
-            <div className="jeunes-accueil__fiche-entete">
-              <span className="jeunes-accueil__avatar">L</span>
-              <div>
-                <strong>Léo, 15 ans</strong>
-                <span className="jeunes-accueil__actif">Actif</span>
-              </div>
-            </div>
-            <div className="jeunes-accueil__regles">
-              <span>🕖 7 h à 20 h</span>
-              <span>📍 1 km de la maison</span>
-              <span>✋ 2 demandes par jour</span>
-            </div>
-            <span className="jeunes-accueil__lien">Modifier les règles</span>
-          </div>
-          <div className="jeunes-accueil__avis">
-            <span className="jeunes-accueil__avis-titre">Léo a accepté une demande</span>
-            <span>Entrée simple, rue des Érables · demain 16 h · 30 $</span>
-            <span className="jeunes-accueil__avis-note">Pour information : rien à faire.</span>
-          </div>
-          <span className="jeunes-accueil__exemple">Exemple</span>
-        </div>
+        {/* La vidéo montre l'invitation, les règles, l'avis et la pause. */}
+        <VideoSnowro video="jeunes" libelle="Voir comment ça marche" vedette className="jeunes-accueil__video" />
       </div>
 
       <div className="jeunes-accueil__grille">
