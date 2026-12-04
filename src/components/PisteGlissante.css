@@ -1,0 +1,69 @@
+/* Sur téléphone, la piste déborde jusqu'aux bords de son conteneur :
+   --piste-debord vaut la marge intérieure de ce conteneur. */
+.piste-glissante__points {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  /* Sélecteur doublé : il l'emporte sur la mise en page d'ordinateur
+     (colonne ou grille) de la classe passée au composant. */
+  .piste-glissante.piste-glissante {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--piste-debord, 24px));
+    padding-inline: var(--piste-debord, 24px);
+    scroll-padding-inline: var(--piste-debord, 24px);
+  }
+
+  .piste-glissante::-webkit-scrollbar {
+    display: none;
+  }
+
+  .piste-glissante > * {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .piste-glissante__points {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .piste-glissante__point {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .piste-glissante__point::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--piste-point, var(--color-texte-secondaire));
+    opacity: 0.4;
+    transition: width 160ms ease-out, opacity 160ms ease-out;
+  }
+
+  .piste-glissante__point--active::before {
+    width: 22px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piste-glissante__point::before {
+    transition: none;
+  }
+}
