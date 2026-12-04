@@ -982,7 +982,7 @@
   color: var(--color-texte-secondaire);
 }
 
-/* ---- Objection Facebook / villes ---- */
+/* ---- Objection Facebook ---- */
 
 .landing__carte-lin,
 .landing__carte-claire {
@@ -1016,56 +1016,6 @@
   margin: 0 0 24px;
 }
 
-.landing__jetons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 2px;
-  align-items: center;
-}
-
-.landing__jeton {
-  font-size: 14.5px;
-  font-weight: 700;
-  background: var(--color-lin);
-  color: var(--color-terre);
-  padding: 9px 15px;
-  border-radius: 999px;
-}
-
-/* Compteur par ville (VillesPubliques.jsx) : liste sans puces, nombre en gras. */
-.landing__villes-compteur {
-  list-style: none;
-  padding: 0;
-  margin: 2px 0 0;
-}
-
-.landing__villes-compteur li {
-  display: inline-flex;
-}
-
-.landing__jeton b {
-  margin-left: 6px;
-  color: var(--color-argile-foncee);
-}
-
-/* Pastille « + La vôtre ? » : en pointillés ardoise comme l'épingle
-   fantôme de la carte des villes (Decors.jsx), et lien vers l'inscription. Padding réduit de la bordure pour garder la même hauteur que
-   les autres pastilles. */
-.landing__jeton--tienne {
-  background: transparent;
-  color: var(--color-ardoise);
-  border: 1.5px dashed var(--color-ardoise);
-  padding: 7.5px 13.5px;
-  text-decoration: none;
-  transition: var(--ease-out-rapide), color 120ms ease-out;
-}
-
-.landing__jeton--tienne:hover {
-  background: var(--color-ardoise);
-  color: var(--color-surface-carte);
-}
-
 /* ---- Tableau de bord : intro avec aperçu ---- */
 
 .landing__dans-app {
@@ -1074,39 +1024,6 @@
 
 .landing__dans-app .landing__chapeau {
   margin-bottom: 0;
-}
-
-/* ---- Villes émergentes ---- */
-
-.landing__villes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 40px;
-  align-items: center;
-  padding: 36px;
-  border-radius: 18px;
-  background: var(--color-surface-carte);
-  border: 1px solid var(--color-bordure);
-}
-
-.landing__villes-texte {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.landing__villes .decor-villes {
-  max-width: none;
-  margin: 0;
-}
-
-@media (max-width: 760px) {
-  .landing__villes {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 24px;
-  }
 }
 
 /* ---- Devenir déneigeur ---- */

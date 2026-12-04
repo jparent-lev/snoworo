@@ -7,14 +7,12 @@ import FeeCalculator from "./landing/FeeCalculator";
 import FaqAccordion from "./landing/FaqAccordion";
 import ApercuTableau from "./landing/ApercuTableau";
 import ParcoursDemande from "./landing/ParcoursDemande";
-import VillesPubliques from "./landing/VillesPubliques";
 import SceneProtection from "./landing/ScenesProtection";
 import VideoSnowro from "../components/VideoSnowro";
 import JeunesDeneigeurs from "./landing/JeunesDeneigeurs";
 import { JEUNES_PILOTE } from "../lib/jeunes";
 import {
   CapNeige,
-  CarteVilles,
   BancDeNeige,
   ChuteDeNeige,
   FloconsFiligrane,
@@ -228,21 +226,6 @@ export default function Landing() {
             <p className="landing__p">Bougez le montant pour voir le résultat.</p>
           </div>
           <FeeCalculator />
-        </div>
-      </section>
-
-      {/* 5. Villes émergentes */}
-      <section className="landing__section">
-        <div className="landing__villes">
-          <div className="landing__villes-texte">
-            <h3 className="landing__h3-carte">Les villes se dessinent toutes seules</h3>
-            <p className="landing__p">
-              Votre ville apparaît dans Snowro dès qu'une personne s'y inscrit avec son adresse. Votre demande est
-              montrée aux déneigeurs de quartier de votre ville : plus il y en a, plus vite elle trouve preneur.
-            </p>
-            <VillesPubliques />
-          </div>
-          <CarteVilles />
         </div>
       </section>
 

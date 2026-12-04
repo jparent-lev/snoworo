@@ -1,5 +1,6 @@
 import { PAIEMENT_REEL, profilStripe } from "./paiements";
 import { ROLE_DENEIGEUR } from "./mode";
+import { rayonRequis, rayonValide } from "./rayon";
 
 const TEXTOS = import.meta.env.VITE_TEXTOS === "1";
 
@@ -20,6 +21,17 @@ export function etapesDemarrage(profile) {
       requis: true,
       lien: "/parametres#adresse",
       action: "Ajouter mon adresse",
+    },
+    // Obligatoire depuis décembre 2026 : sans rayon, la liste des demandes
+    // reste masquée (les avis par courriel continuent pour toute la ville).
+    rayonRequis(profile) && {
+      cle: "rayon",
+      titre: "Choisir votre rayon d'opération",
+      detail: "La distance que vous acceptez de parcourir depuis votre adresse : vous voyez seulement les demandes à l'intérieur.",
+      fait: rayonValide(profile.rayonKm),
+      requis: true,
+      lien: "/parametres#rayon",
+      action: "Choisir mon rayon",
     },
     // Jeune déneigeur : les paiements vont au compte de son parent.
     PAIEMENT_REEL && !profile.parentId && {

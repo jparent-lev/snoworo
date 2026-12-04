@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { etapesDemarrage } from "../lib/etapes";
+import { rayonValide } from "../lib/rayon";
 
 // Liste numérotée des étapes à faire avant d'utiliser Snowro comme déneigeur.
 // Affichée seulement tant qu'une étape obligatoire manque.
@@ -14,9 +15,9 @@ export default function EtapesDemarrage({ profile }) {
         {manquantes.length === 1 ? "Une étape avant de commencer" : `${manquantes.length} étapes avant de commencer`}
       </h2>
       <p className="etapes-demarrage__intro">
-        {profile.villeGeoId
-          ? "Vous voyez les demandes de votre ville, mais vous pourrez en accepter une seulement une fois ces étapes faites."
-          : "Faites ces étapes une seule fois pour voir les demandes de votre ville et commencer à déneiger."}
+        {profile.villeGeoId && (profile.parentId || rayonValide(profile.rayonKm))
+          ? "Vous voyez les demandes dans votre rayon, mais vous pourrez en accepter une seulement une fois ces étapes faites."
+          : "Faites ces étapes une seule fois pour voir les demandes près de chez vous et commencer à déneiger."}
       </p>
       <ol className="etapes-demarrage__liste">
         {etapes.map((e, i) => (
