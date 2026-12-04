@@ -1,0 +1,43 @@
+# Simulation de la carte des zones couvertes, en lecture seule sur la
+# production. Lancement manuel. Journaux : des totaux seulement ; le fichier
+# produit (cases d'environ 1 km, sans compte ni adresse) est gardé un jour.
+name: Simulation de couverture
+
+on:
+  workflow_dispatch:
+    inputs:
+      rayon_km:
+        description: "Rayon supposé (km)"
+        default: "3"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  simuler:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Installer les dépendances des fonctions
+        working-directory: functions
+        run: npm ci
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_DEPLOIEMENT }}
+      - name: Simuler
+        env:
+          GCLOUD_PROJECT: snowro-app
+          RAYON_KM: ${{ inputs.rayon_km }}
+        run: node scripts/simulation-couverture.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: couverture.json
+          retention-days: 1
