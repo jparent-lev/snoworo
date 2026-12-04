@@ -207,3 +207,85 @@
     line-height: 1.25;
   }
 }
+
+/* Téléphone : frise plus serrée, garanties en simples lignes sans cadre
+   (icône, titre, texte) sur toute la largeur de la colonne. Tout le texte
+   reste affiché. */
+@media (max-width: 560px) {
+  .parcours-demande {
+    margin-top: 36px;
+  }
+
+  .parcours-demande__etape {
+    grid-template-columns: 34px 1fr;
+    column-gap: 14px;
+    padding-bottom: 22px;
+  }
+
+  .parcours-demande__etape::before {
+    left: 16px;
+    top: 34px;
+  }
+
+  .parcours-demande__numero {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    box-shadow: 0 0 0 4px var(--color-bg-page);
+  }
+
+  .parcours-demande__nom {
+    min-height: 34px;
+  }
+
+  .parcours-demande__corps {
+    gap: 10px;
+  }
+
+  .parcours-demande__resume {
+    font-family: var(--font-corps);
+    font-weight: 500;
+    font-size: 15.5px;
+    line-height: 1.45;
+    letter-spacing: 0;
+    color: var(--color-terre);
+  }
+
+  .parcours-demande__garanties {
+    gap: 10px;
+  }
+
+  .parcours-demande__garantie {
+    gap: 10px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .parcours-demande__garantie .decor-icone {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .parcours-demande__garantie .decor-icone svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .parcours-demande__garantie > div {
+    gap: 2px;
+  }
+
+  .parcours-demande__titre {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .parcours-demande__texte {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
