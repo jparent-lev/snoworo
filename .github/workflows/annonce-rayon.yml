@@ -1,0 +1,45 @@
+# Annonce unique aux déneigeurs : rayon d'opération et jeunes déneigeurs.
+# Lancement manuel : « apercu » (copie [TEST] au compte admin) ou « envoi »
+# (tous les déneigeurs ; exige confirmer=oui). À retirer après l'envoi.
+name: Annonce du rayon d'opération
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apercu ou envoi"
+        default: "apercu"
+      confirmer:
+        description: "oui pour l'envoi réel"
+        default: "non"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  envoyer:
+    if: github.ref_name == 'main' && (inputs.mode == 'apercu' || (inputs.mode == 'envoi' && inputs.confirmer == 'oui'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Installer les dépendances des fonctions
+        working-directory: functions
+        run: npm ci
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_DEPLOIEMENT }}
+      - name: Envoyer
+        env:
+          GCLOUD_PROJECT: snowro-app
+          MODE: ${{ inputs.mode }}
+        run: |
+          RESEND_API_KEY="$(gcloud secrets versions access latest --secret=RESEND_API_KEY --project snowro-app)"
+          echo "::add-mask::$RESEND_API_KEY"
+          export RESEND_API_KEY
+          node scripts/annonce-rayon.mjs
