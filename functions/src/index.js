@@ -42,4 +42,3 @@ export { avertirDeneigeursNouvelleDemande } from "./alertesDemandes.js";
 export { envoyerCodeTelephone, verifierCodeTelephone, retirerTelephone } from "./telephone.js";
 export { recevoirTexteTwilio } from "./textosEntrants.js";
 export { textosCycleDemande } from "./textosCycle.js";
-export { publierVillesPubliques } from "./villesPubliques.js";

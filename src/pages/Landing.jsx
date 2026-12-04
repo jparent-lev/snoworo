@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import SnowroSymbol from "../components/brand/SnowroSymbol";
@@ -7,14 +7,15 @@ import FeeCalculator from "./landing/FeeCalculator";
 import FaqAccordion from "./landing/FaqAccordion";
 import ApercuTableau from "./landing/ApercuTableau";
 import ParcoursDemande from "./landing/ParcoursDemande";
-import VillesPubliques from "./landing/VillesPubliques";
 import SceneProtection from "./landing/ScenesProtection";
 import VideoSnowro from "../components/VideoSnowro";
 import JeunesDeneigeurs from "./landing/JeunesDeneigeurs";
 import { JEUNES_PILOTE } from "../lib/jeunes";
+
+// Simulation de la carte des zones couvertes (test seulement).
+const CarteCouverture = import.meta.env.VITE_CARTE_COUVERTURE === "1" ? lazy(() => import("./landing/CarteCouverture")) : null;
 import {
   CapNeige,
-  CarteVilles,
   BancDeNeige,
   ChuteDeNeige,
   FloconsFiligrane,
@@ -231,55 +232,32 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 5. Villes émergentes */}
-      <section className="landing__section">
-        <div className="landing__villes">
-          <div className="landing__villes-texte">
-            <h3 className="landing__h3-carte">Les villes se dessinent toutes seules</h3>
-            <p className="landing__p">
-              Votre ville apparaît dans Snowro dès qu'une personne s'y inscrit avec son adresse. Votre demande est
-              montrée aux déneigeurs de quartier de votre ville : plus il y en a, plus vite elle trouve preneur.
-            </p>
-            <VillesPubliques />
-          </div>
-          <CarteVilles />
-        </div>
-      </section>
+      {/* 5. Zones couvertes (simulation, test seulement) */}
+      {CarteCouverture && (
+        <section className="landing__section">
+          <Suspense fallback={null}>
+            <CarteCouverture />
+          </Suspense>
+        </section>
+      )}
 
       {/* 6. Devenir déneigeur de quartier */}
       <section id="deneigeur" className="landing__section-pleine-largeur landing__section-terre">
         <CapNeige plat className="landing__cap-terre" />
         <ChuteDeNeige />
-        <div className="landing__deux-colonnes landing__conteneur">
-          <div>
+        <div className="landing__deux-colonnes landing__deneigeur landing__conteneur">
+          <div className="landing__deneigeur-texte">
             <span className="eyebrow landing__eyebrow-sur-terre">Vous avez une pelle et du temps</span>
-            <h2 className="landing__h2 landing__h2--sur-terre">Gagnez de l'argent avec la tempête</h2>
+            <h2 className="landing__h2 landing__h2--sur-terre">
+              Gagnez de l'argent
+              <br />
+              avec la tempête
+            </h2>
             <p className="landing__chapeau landing__chapeau--sur-terre">
               Vous choisissez les demandes qui vous conviennent : chaque demande indique l'heure souhaitée, et vous
               acceptez seulement celles qui entrent dans votre journée. Vous êtes libre de votre horaire, sans
               quota ni contrat de saison, et vous êtes payé dans les jours qui suivent, directement dans votre compte.
             </p>
-            <VideoSnowro video="deneiger" libelle="Voir comment on déneige avec Snowro" sombre className="landing__video landing__video--avant-liste" />
-            <div className="landing__profils">
-              <span>
-                <Icone nom="etudiant" className="decor-icone--ocre" />
-                Étudiant qui souhaite arrondir ses fins de mois entre deux sessions
-              </span>
-              <span>
-                <Icone nom="souffleuse" className="decor-icone--ocre" />
-                Résident du quartier dont la souffleuse dort dans le garage
-              </span>
-              <span>
-                <Icone nom="camion" className="decor-icone--ocre" />
-                Un professionnel du déneigement qui souhaite combler les temps libres de sa tournée
-              </span>
-              {JEUNES_PILOTE && (
-                <a href="#jeunes">
-                  <Icone nom="etudiant" className="decor-icone--ocre" />
-                  Un ado de 14 à 17 ans, avec l'accord et l'encadrement d'un parent
-                </a>
-              )}
-            </div>
             <Link to="/inscription" data-mesure="section_deneigeur" className="landing__bouton-ocre landing__bouton-neige landing__bouton-neige--d">
               Devenir déneigeur de quartier
             </Link>
@@ -307,7 +285,33 @@ export default function Landing() {
               </div>
               <span className="landing__revenu-note">Exemple d'une semaine de tempête à Limoilou, frais déjà déduits.</span>
             </div>
+            <VideoSnowro video="deneiger" libelle="Voir comment on déneige avec Snowro" sombre className="landing__video landing__video--sous-carte" />
           </div>
+        </div>
+        <div className="landing__conteneur landing__profils-bloc">
+          <span className="eyebrow landing__eyebrow-sur-terre">Pour qui ?</span>
+          <ul className="landing__profils">
+            <li>
+              <Icone nom="etudiant" className="decor-icone--ocre" />
+              Étudiant qui souhaite arrondir ses fins de mois entre deux sessions
+            </li>
+            <li>
+              <Icone nom="souffleuse" className="decor-icone--ocre" />
+              Résident du quartier dont la souffleuse dort dans le garage
+            </li>
+            <li>
+              <Icone nom="camion" className="decor-icone--ocre" />
+              Un professionnel du déneigement qui souhaite combler les temps libres de sa tournée
+            </li>
+            {JEUNES_PILOTE && (
+              <li>
+                <a href="#jeunes">
+                  <Icone nom="etudiant" className="decor-icone--ocre" />
+                  Un ado de 14 à 17 ans, avec l'accord et l'encadrement d'un parent
+                </a>
+              </li>
+            )}
+          </ul>
         </div>
       </section>
 

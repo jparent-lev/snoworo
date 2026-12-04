@@ -10,6 +10,11 @@ export const ETAPES = {
     detail: "elle détermine les demandes que vous voyez près de chez vous.",
     lien: "/parametres#adresse",
   },
+  rayon: {
+    titre: "Choisir votre rayon d'opération",
+    detail: "la distance que vous acceptez de parcourir ; vous recevez seulement les demandes à l'intérieur.",
+    lien: "/parametres#rayon",
+  },
   versement: {
     titre: "Configurer votre compte de versement",
     detail: "Stripe vérifie votre identité et votre compte bancaire, une seule fois. C'est là que l'argent de vos demandes est versé.",

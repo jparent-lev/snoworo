@@ -537,7 +537,10 @@ console.log("Relances de compte");
 await test("relances : étapes manquantes, bordée de demain, choix du courriel (au plus 3, un par jour)", async () => {
   const rs = await import(`${REPO}functions/src/relancesSerie.js`);
   const den = { role: ["deneigeur_x"], displayName: "Marc Roy" };
-  assert.deepEqual(rs.etapesManquantes(den, { paiement: true }), ["adresseService", "versement"]);
+  assert.deepEqual(rs.etapesManquantes(den, { paiement: true }), ["adresseService", "rayon", "versement"]);
+  assert.deepEqual(rs.etapesManquantes({ ...den, villeGeoId: "Q", rayonKm: 3, connectStatus: "actif" }, { paiement: true }), [], "rayon choisi");
+  assert.deepEqual(rs.etapesManquantes({ ...den, villeGeoId: "Q", rayonKm: 4 }, { paiement: false }), ["rayon"], "valeur hors liste");
+  assert.deepEqual(rs.etapesManquantes({ ...den, villeGeoId: "Q", parentId: "p" }, { paiement: true }), [], "jeune : rayon fixé par le parent");
   assert.deepEqual(rs.etapesManquantes({ role: ["donneur_ouvrage"] }, { courrielConfirme: false, nbAdresses: 0, paiement: true }), ["courriel", "adresseClient", "carte"]);
   assert.deepEqual(rs.etapesManquantes({ role: ["donneur_ouvrage"], carte: {} }, { courrielConfirme: true, nbAdresses: 1, paiement: true }), []);
   const lundi = Date.UTC(2026, 10, 16, 15); // lundi 16 novembre, 10 h à Québec
@@ -578,7 +581,8 @@ await test("relances : envoi quotidien réel (une fois), puis désabonnement en 
   }
   const miens = envoisR.filter((e) => e.to[0] === "relance@exemple.ca");
   assert.equal(miens.length, 1, "un seul courriel malgré deux passages");
-  assert.match(miens[0].subject, /Il vous reste 1 étape pour être prêt avec Snowro/);
+  assert.match(miens[0].subject, /Il vous reste 2 étapes pour être prêt avec Snowro/);
+  assert.match(miens[0].text, /Choisir votre rayon d'opération/);
   assert.match(miens[0].html, /Bonjour Rémi,/);
   const fiche = (await db.doc(`users/${u.uid}`).get()).data();
   assert.equal(fiche.relancesCompte.envois[0].type, "etapes");
@@ -620,6 +624,27 @@ await test("nouvelle demande : courriel aux déneigeurs de la ville seulement, s
   await ref2.set({ statut: "ouverte", villeGeoId: "ID_QUEBEC", quartier: "Saint-Roch", titre: "Stationnement", remunerationOfferte: 30, donneurOuvrageId: "alF" });
   await al.avertirDeneigeursNouvelleDemande.run({ params: { demandeId: "al-2" }, data: await ref2.get() });
   assert.deepEqual(envoisAlerte.slice(2).map((e) => e.to[0]), ["eve@exemple.ca"]);
+});
+
+await test("nouvelle demande : rayon d'opération respecté ; sans rayon choisi, toute la ville", async () => {
+  const envoisRayon = [];
+  globalThis.fetch = async (url, options) => {
+    envoisRayon.push(JSON.parse(options.body));
+    return { ok: true, json: async () => ({ id: `resend-ray-${envoisRayon.length}` }) };
+  };
+  const g = (lat, lng) => geohashLib.encode(lat, lng);
+  const loin = g(46.78, -71.3); // environ 8 km de la demande
+  await db.doc("users/rayProche").set({ displayName: "Paule", email: "paule@exemple.ca", role: ["deneigeur_x"], villeGeoId: "ID_RAYON", addressGeohash: g(46.83, -71.22), rayonKm: 1 });
+  await db.doc("users/rayCourt").set({ displayName: "Cora", email: "cora@exemple.ca", role: ["deneigeur_x"], villeGeoId: "ID_RAYON", addressGeohash: loin, rayonKm: 2 });
+  await db.doc("users/rayLong").set({ displayName: "Lou", email: "lou@exemple.ca", role: ["deneigeur_x"], villeGeoId: "ID_RAYON", addressGeohash: loin, rayonKm: 10 });
+  await db.doc("users/raySans").set({ displayName: "Sam", email: "sam@exemple.ca", role: ["deneigeur_x"], villeGeoId: "ID_RAYON", addressGeohash: loin });
+  const ref = db.doc("demandes/ray-1");
+  await ref.set({ statut: "ouverte", villeGeoId: "ID_RAYON", quartier: "Limoilou", titre: "Entrée", remunerationOfferte: 30, adresseGeohash: g(46.826, -71.2206).slice(0, 7), donneurOuvrageId: "autre" });
+  await al.avertirDeneigeursNouvelleDemande.run({ params: { demandeId: "ray-1" }, data: await ref.get() });
+  assert.deepEqual(envoisRayon.map((e) => e.to[0]).sort(), ["lou@exemple.ca", "paule@exemple.ca", "sam@exemple.ca"], "pas Cora : 8 km pour un rayon de 2 km");
+  assert.equal(al.horsRayon({ rayonKm: 2 }, 2.4), true);
+  assert.equal(al.horsRayon({ rayonKm: 2 }, null), false, "distance inconnue : averti");
+  assert.equal(al.horsRayon({ rayonKm: 2, parentId: "p" }, 4), false, "jeune : règles du parent");
 });
 
 console.log("Textos (Twilio)");
@@ -980,33 +1005,12 @@ await test("météo : lecture d'Environnement Canada, station la plus proche, un
   await echoue(appel(mt.prevoirVille, null, { villeGeoId: "ID_QUEBEC" }), "unauthenticated", "sans connexion");
   await echoue(appel(mt.prevoirVille, "client1", { villeGeoId: "a/b" }), "invalid-argument", "chemin");
 });
-await test("compteur public : déneigeurs par ville, seulement les villes d'au moins 10", async () => {
-  const vp = await import(`${REPO}functions/src/villesPubliques.js`);
-  const lot = db.batch();
-  for (let i = 0; i < 12; i++) lot.set(db.doc(`users/cvA${i}`), { role: ["deneigeur_x"], villeGeoId: "ID_COMPTEUR_A", ville: "Villeneuve" });
-  for (let i = 0; i < 4; i++) lot.set(db.doc(`users/cvB${i}`), { role: ["deneigeur_x"], villeGeoId: "ID_COMPTEUR_B", ville: "Petiteville" });
-  lot.set(db.doc("users/cvC"), { role: ["donneur_ouvrage"], villeGeoId: "ID_COMPTEUR_A", ville: "Villeneuve" });
-  await lot.commit();
-  const villes = await vp.calculerVillesPubliques();
-  assert.deepEqual(villes.find((v) => v.nom === "Villeneuve"), { nom: "Villeneuve", deneigeurs: 12 }, "clients non comptés");
-  assert.equal(villes.some((v) => v.nom === "Petiteville"), false, "sous le seuil : jamais publiée");
-  const publie = (await db.doc("statsPubliques/villes").get()).data();
-  assert.equal(publie.seuil, 10);
-  assert.ok(!JSON.stringify(publie).includes("cvA"), "aucun identifiant de compte");
-});
-
 console.log("Firestore rules");
 globalThis.fetch = fetchOriginal;
 const env = await initializeTestEnvironment({ projectId: "demo-snowro", firestore: { rules: readFileSync(`${REPO}firestore.rules`, "utf8"), host: "127.0.0.1", port: 8080 } });
 const c1 = env.authenticatedContext("client1").firestore();
 const d1 = env.authenticatedContext("den1").firestore();
 const d3 = env.authenticatedContext("den3").firestore();
-await test("compteur public : lisible sans connexion, jamais modifiable", async () => {
-  const anonyme = env.unauthenticatedContext().firestore();
-  await assertSucceeds(getDoc(doc(anonyme, "statsPubliques/villes")));
-  await assertFails(setDoc(doc(anonyme, "statsPubliques/villes"), { villes: [] }));
-  await assertFails(setDoc(doc(c1, "statsPubliques/villes"), { villes: [] }));
-});
 await test("users : lecture de sa fiche seulement", async () => {
   await assertSucceeds(getDoc(doc(c1, "users/client1")));
   await assertFails(getDoc(doc(c1, "users/den1")));
@@ -1021,6 +1025,11 @@ await test("users : impossible de modifier sa note ou son compteur ; rôles modi
   await assertFails(updateDoc(doc(d1, "users/den1"), { ratingCriteres: { qualite: { moyenne: 5, nombre: 99 } } }));
   await assertFails(updateDoc(doc(d1, "users/den1"), { nbJobsCompletees: 999 }));
   await assertSucceeds(setDoc(doc(d1, "users/den1"), { role: ["deneigeur_x", "donneur_ouvrage"] }, { merge: true }));
+});
+await test("users : rayon d'opération limité aux valeurs proposées", async () => {
+  await assertSucceeds(setDoc(doc(d1, "users/den1"), { rayonKm: 5 }, { merge: true }));
+  await assertFails(setDoc(doc(d1, "users/den1"), { rayonKm: 500 }, { merge: true }));
+  await assertFails(setDoc(doc(d1, "users/den1"), { rayonKm: "5" }, { merge: true }));
 });
 await test("demandes : lecture par un connecté, aucune écriture client", async () => {
   await assertSucceeds(getDoc(doc(d3, `demandes/${id}`)));

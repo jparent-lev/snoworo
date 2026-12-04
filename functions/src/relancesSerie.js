@@ -34,6 +34,7 @@ export function etapesManquantes(profil, { courrielConfirme, nbAdresses, paiemen
   const manquantes = [];
   if (roles.includes(ROLE_DENEIGEUR)) {
     if (!profil.villeGeoId) manquantes.push("adresseService");
+    if (!profil.parentId && ![1, 2, 3, 5, 10, 20].includes(profil.rayonKm)) manquantes.push("rayon");
     if (paiement && !profil.parentId && profil.connectStatus !== "actif") manquantes.push("versement");
   }
   if (roles.includes(ROLE_CLIENT)) {

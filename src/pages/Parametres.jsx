@@ -28,8 +28,10 @@ import { JEUNES_PILOTE, resumeRegles } from "../lib/jeunes";
 import LieuAdresse from "../components/LieuAdresse";
 import { LIEU_VIDE, ajouterAdresse, ecouterCarnet, erreurLieu, libelleLien, supprimerAdresse } from "../lib/carnet";
 import "./Parametres.css";
+import "../components/Rangee.css";
 import Pastille from "../components/Pastille";
 import { messageServeur } from "../lib/erreurs";
+import { RAYONS_KM, libelleRayon, rayonValide } from "../lib/rayon";
 
 // Les consentements liés à Snowro Pro (zonesAgregees, offresCiblees) sont
 // masqués jusqu'à la V2 : le modèle de données et les functions les gèrent
@@ -180,8 +182,8 @@ export default function Parametres() {
         <>
       <h1 id="adresse">Votre adresse de service</h1>
       <p className="parametres__intro">
-        Elle détermine les demandes que vous pouvez voir : jamais hors de votre ville, même si la distance
-        semble raisonnable.
+        Elle détermine votre ville et le centre de votre rayon d'opération : vous ne voyez jamais une demande
+        hors de votre ville, même si la distance semble raisonnable.
       </p>
 
       <div className="parametres__item parametres__item--adresse">
@@ -253,13 +255,15 @@ export default function Parametres() {
         </form>
       )}
 
+      <SectionRayon uid={user.uid} rayonKm={profile.rayonKm} />
+
       {/* Avis de nouvelles demandes (avertirDeneigeursNouvelleDemande) : actifs
           par défaut, au plus un courriel toutes les 20 minutes. */}
       <div className="parametres__item">
         <div className="parametres__item-texte">
           <h3>Avis de nouvelles demandes par courriel</h3>
           <p>
-            Un courriel quand une demande est publiée dans votre ville (au plus un toutes les 20 minutes). Jamais
+            Un courriel quand une demande est publiée dans votre rayon (au plus un toutes les 20 minutes). Jamais
             l'adresse exacte : le quartier, la distance et le montant.
           </p>
         </div>
@@ -897,6 +901,60 @@ function SectionTelephone({ profile, smsActifs }) {
         )}
       </div>
       {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
+    </div>
+  );
+}
+
+// Rayon d'opération (src/lib/rayon.js) : obligatoire pour le déneigeur ; il
+// filtre son tableau de bord et ses avis de nouvelles demandes.
+function SectionRayon({ uid, rayonKm }) {
+  const [erreur, setErreur] = useState(null);
+  const [enCours, setEnCours] = useState(null);
+  const choisi = rayonValide(rayonKm) ? rayonKm : null;
+
+  async function choisir(km) {
+    if (km === choisi) return;
+    setErreur(null);
+    setEnCours(km);
+    try {
+      await setDoc(doc(db, "users", uid), { rayonKm: km }, { merge: true });
+    } catch {
+      setErreur("Le rayon n'a pas pu être enregistré. Réessayez dans un instant.");
+    } finally {
+      setEnCours(null);
+    }
+  }
+
+  return (
+    <div className="parametres__item parametres__item--rayon" id="rayon">
+      <div className="parametres__item-texte">
+        <h3>Votre rayon d'opération</h3>
+        {choisi ? (
+          <Pastille ton="ok">{`${libelleRayon(choisi)} autour de votre adresse`}</Pastille>
+        ) : (
+          <Pastille ton="alerte">À choisir</Pastille>
+        )}
+        <p>
+          La distance que vous acceptez de parcourir depuis votre adresse de service. Vous voyez et recevez
+          seulement les demandes à l'intérieur de ce rayon. À pied, 1 ou 2 km est souvent un bon choix.
+        </p>
+        <div className="parametres__rayons" role="radiogroup" aria-label="Rayon d'opération">
+          {RAYONS_KM.map((km) => (
+            <button
+              key={km}
+              type="button"
+              role="radio"
+              aria-checked={km === choisi}
+              className={`rangee__puce ${km === choisi ? "rangee__puce--actif" : ""}`}
+              disabled={enCours !== null}
+              onClick={() => choisir(km)}
+            >
+              {libelleRayon(km)}
+            </button>
+          ))}
+        </div>
+        {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
+      </div>
     </div>
   );
 }
