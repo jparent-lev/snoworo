@@ -64,6 +64,19 @@ export default function CarteCouverture() {
       maxZoom: 14,
       minZoom: 6,
     }).addTo(carte);
+    // Forfait gratuit de MapTiler : son logo doit être visible sur la carte.
+    if (TUILES.includes("maptiler.com")) {
+      const logo = L.control({ position: "bottomleft" });
+      logo.onAdd = () => {
+        const a = L.DomUtil.create("a", "carte-couverture__logo");
+        a.href = "https://www.maptiler.com";
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="80" height="24">';
+        return a;
+      };
+      logo.addTo(carte);
+    }
     for (const [i, j, n] of cellules) {
       const style = NIVEAUX[n] ?? NIVEAUX[3];
       L.rectangle(
