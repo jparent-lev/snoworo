@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import SnowroSymbol from "../components/brand/SnowroSymbol";
@@ -11,6 +11,9 @@ import SceneProtection from "./landing/ScenesProtection";
 import VideoSnowro from "../components/VideoSnowro";
 import JeunesDeneigeurs from "./landing/JeunesDeneigeurs";
 import { JEUNES_PILOTE } from "../lib/jeunes";
+
+// Simulation de la carte des zones couvertes (test seulement).
+const CarteCouverture = import.meta.env.VITE_CARTE_COUVERTURE === "1" ? lazy(() => import("./landing/CarteCouverture")) : null;
 import {
   CapNeige,
   BancDeNeige,
@@ -229,6 +232,15 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* 5. Zones couvertes (simulation, test seulement) */}
+      {CarteCouverture && (
+        <section className="landing__section">
+          <Suspense fallback={null}>
+            <CarteCouverture />
+          </Suspense>
+        </section>
+      )}
+
       {/* 6. Devenir déneigeur de quartier */}
       <section id="deneigeur" className="landing__section-pleine-largeur landing__section-terre">
         <CapNeige plat className="landing__cap-terre" />
@@ -236,7 +248,11 @@ export default function Landing() {
         <div className="landing__deux-colonnes landing__deneigeur landing__conteneur">
           <div className="landing__deneigeur-texte">
             <span className="eyebrow landing__eyebrow-sur-terre">Vous avez une pelle et du temps</span>
-            <h2 className="landing__h2 landing__h2--sur-terre">Gagnez de l'argent avec la tempête</h2>
+            <h2 className="landing__h2 landing__h2--sur-terre">
+              Gagnez de l'argent
+              <br />
+              avec la tempête
+            </h2>
             <p className="landing__chapeau landing__chapeau--sur-terre">
               Vous choisissez les demandes qui vous conviennent : chaque demande indique l'heure souhaitée, et vous
               acceptez seulement celles qui entrent dans votre journée. Vous êtes libre de votre horaire, sans
