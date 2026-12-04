@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PisteGlissante from "../../components/PisteGlissante";
 import VideoSnowro from "../../components/VideoSnowro";
 import { Icone } from "./Decors";
 import "./JeunesDeneigeurs.css";
@@ -60,7 +61,7 @@ export default function JeunesDeneigeurs() {
         <VideoSnowro video="jeunes" libelle="Voir comment ça marche" vedette className="jeunes-accueil__video" />
       </div>
 
-      <div className="jeunes-accueil__grille">
+      <PisteGlissante className="jeunes-accueil__grille" libelles={MECANISMES.map((m) => m.titre)}>
         {MECANISMES.map((m) => (
           <div key={m.titre} className="jeunes-accueil__carte">
             <Icone nom={m.icone} />
@@ -68,7 +69,7 @@ export default function JeunesDeneigeurs() {
             <p className="landing__p">{m.texte}</p>
           </div>
         ))}
-      </div>
+      </PisteGlissante>
     </section>
   );
 }

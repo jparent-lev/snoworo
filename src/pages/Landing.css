@@ -914,10 +914,20 @@
 }
 
 .landing__bloc-paiement-cartes {
+  --piste-debord: 28px;
+  --piste-point: var(--color-lin);
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+/* Les trois garanties : une colonne, ou une rangée à faire glisser sur
+   téléphone (PisteGlissante) qui déborde jusqu'aux bords du bloc ardoise. */
+.landing__protection-piste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .landing__mini-carte {
