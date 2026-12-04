@@ -1,0 +1,4 @@
+.exigences-mdp { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; font-weight: 500; color: var(--color-texte-secondaire); }
+.exigences-mdp li { display: flex; align-items: center; gap: 6px; }
+.exigences-mdp span[aria-hidden] { width: 14px; text-align: center; font-weight: 700; }
+.exigences-mdp__ok { color: #2f6b3a; }
