@@ -278,3 +278,4 @@
 /* Rayon d'opération : puces à choix unique (mêmes puces que les filtres du tableau de bord). */
 .parametres__rayons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .parametres__rayons .rangee__puce { font-size: 15px; padding: 9px 16px; }
+.parametres__bouton-google { width: auto; flex: none; }

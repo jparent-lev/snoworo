@@ -32,6 +32,8 @@ import "../components/Rangee.css";
 import Pastille from "../components/Pastille";
 import { messageServeur } from "../lib/erreurs";
 import { RAYONS_KM, libelleRayon, rayonValide } from "../lib/rayon";
+import { CONNEXION_GOOGLE, estRelieGoogle, relierGoogle } from "../lib/google";
+import { LogoGoogle } from "../components/BoutonGoogle";
 
 // Les consentements liés à Snowro Pro (zonesAgregees, offresCiblees) sont
 // masqués jusqu'à la V2 : le modèle de données et les functions les gèrent
@@ -319,6 +321,8 @@ export default function Parametres() {
           </button>
         </div>
       )}
+
+      {CONNEXION_GOOGLE && <SectionGoogle user={user} />}
 
       {CONSENTS.length > 0 && (
         <>
@@ -955,6 +959,47 @@ function SectionRayon({ uid, rayonKm }) {
         </div>
         {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
       </div>
+    </div>
+  );
+}
+
+// Connexion avec Google (src/lib/google.js) : relier Google à un compte créé
+// avec un mot de passe, pour se connecter ensuite d'un clic.
+function SectionGoogle({ user }) {
+  const [relie, setRelie] = useState(() => estRelieGoogle(user));
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState(null);
+
+  async function relier() {
+    setErreur(null);
+    setEnCours(true);
+    try {
+      if (await relierGoogle()) setRelie(true);
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <div className="parametres__item" id="google">
+      <div className="parametres__item-texte">
+        <h3>Connexion avec Google</h3>
+        {relie ? <Pastille ton="ok">Reliée</Pastille> : <Pastille ton="neutre">Non reliée</Pastille>}
+        <p>
+          {relie
+            ? "Vous pouvez vous connecter d'un clic avec « Continuer avec Google », sans mot de passe."
+            : "Reliez votre compte Google pour vous connecter d'un clic, sans mot de passe. Google protège déjà ce compte avec sa propre vérification."}
+        </p>
+        {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
+      </div>
+      {!relie && (
+        <button type="button" className="bouton-google parametres__bouton-google" onClick={relier} disabled={enCours}>
+          <LogoGoogle />
+          {enCours ? "Connexion…" : "Relier Google"}
+        </button>
+      )}
     </div>
   );
 }

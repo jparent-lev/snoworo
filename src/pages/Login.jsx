@@ -7,6 +7,8 @@ import "./AuthForm.css";
 import { mesurer } from "../lib/mesure";
 import { demanderLienCompte, retenirCourrielLien } from "../lib/liensCompte";
 import { messageServeur } from "../lib/erreurs";
+import BoutonGoogle from "../components/BoutonGoogle";
+import { CONNEXION_GOOGLE } from "../lib/google";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -59,6 +61,14 @@ export default function Login() {
     <div className="auth-form__page">
       <form className="auth-form__carte" onSubmit={onSubmit}>
         <h1 className="auth-form__titre">Se connecter</h1>
+        {CONNEXION_GOOGLE && (
+          <>
+            <BoutonGoogle onConnecte={() => navigate(destination, { replace: true })} />
+            <div className="auth-form__separateur">
+              <span>ou avec votre courriel</span>
+            </div>
+          </>
+        )}
         <label className="auth-form__champ">
           Courriel
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
