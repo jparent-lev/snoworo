@@ -3,13 +3,14 @@ import { createPortal } from "react-dom";
 import { mesurer } from "../lib/mesure";
 import "./VideoSnowro.css";
 
-// Les quatre vidéos de présentation (public/videos/) : MP4 web, image
+// Les vidéos de présentation (public/videos/) : MP4 web, image
 // d'aperçu et sous-titres français. Rien n'est chargé avant le clic.
 export const VIDEOS = {
   enBref: { fichier: "snowro-en-bref", titre: "Snowro en bref", duree: "30 s", boucle: true },
   faireDeneiger: { fichier: "snowro-faire-deneiger", titre: "Faire déneiger avec Snowro", duree: "35 s" },
   deneiger: { fichier: "snowro-deneiger", titre: "Déneiger avec Snowro", duree: "30 s" },
   confiance: { fichier: "snowro-la-confiance", titre: "Ce qui vous protège avec Snowro", duree: "35 s" },
+  jeunes: { fichier: "snowro-jeunes", titre: "Inscrire votre jeune déneigeur", duree: "36 s" },
 };
 
 const Lecture = ({ taille = 16 }) => (
