@@ -1,8 +1,50 @@
 .faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.faq__cote {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 820px;
+  min-width: 0;
+}
+
+.faq__cote .landing__h2 { margin-bottom: 4px; }
+
+.faq__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Contact : soutien 100 % en ligne. */
+.faq__contact {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: var(--radius-panneau);
+  background: var(--color-lin);
+  color: var(--color-terre);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.faq__contact strong { font-family: var(--font-titrage); font-size: 18px; }
+.faq__contact-bouton { align-self: flex-start; margin-top: 6px; }
+
+@media (min-width: 960px) {
+  .faq {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .faq__cote { position: sticky; top: 96px; }
+  .faq__themes { flex-direction: column; align-items: flex-start; }
+  .faq__contact { display: flex; }
 }
 
 .faq__item {

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import "./FaqAccordion.css";
 import { JEUNES_PILOTE } from "../../lib/jeunes";
@@ -107,13 +108,17 @@ const THEMES = [
 
 // Un thème à la fois ; dans un thème, une seule question ouverte (recliquer
 // la referme). Changer de thème ouvre sa première question.
-export default function FaqAccordion() {
+// Sur ordinateur : titre, thèmes et contact dans une colonne de gauche qui
+// reste visible ; questions à droite. Sur téléphone : une seule colonne.
+export default function FaqAccordion({ titre }) {
   const [theme, setTheme] = useState(THEMES[0].cle);
   const [ouvert, setOuvert] = useState(0);
   const actif = THEMES.find((t) => t.cle === theme);
 
   return (
     <div className="faq">
+      <div className="faq__cote">
+      {titre}
       <div className="faq__themes" role="tablist" aria-label="Thèmes de la FAQ">
         {THEMES.map((t) => (
           <button
@@ -132,6 +137,14 @@ export default function FaqAccordion() {
             {t.libelle}
           </button>
         ))}
+      </div>
+      <div className="faq__contact">
+        <strong>Vous ne trouvez pas votre réponse&nbsp;?</strong>
+        <span>Notre soutien est 100 % en ligne : écrivez-nous, nous répondons dans la journée.</span>
+        <Link to="/nous-ecrire" className="btn btn--fantome faq__contact-bouton">
+          Nous écrire
+        </Link>
+      </div>
       </div>
       <div id="faq-questions" role="tabpanel" aria-labelledby={`faq-onglet-${theme}`} className="faq__liste">
         {actif.questions.map((item, i) => {
