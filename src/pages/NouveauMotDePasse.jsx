@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { confirmPasswordReset, signInWithEmailAndPassword, verifyPasswordResetCode } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import VersionFooter from "../components/VersionFooter";
+import ExigencesMotDePasse from "../components/ExigencesMotDePasse";
+import { MESSAGE_REGLES, erreurRegles, motDePasseValide } from "../lib/motDePasse";
 import "./AuthForm.css";
 
 // /mot-de-passe?code=… : lien du courriel « mot de passe oublié ». Après le
@@ -30,6 +32,10 @@ export default function NouveauMotDePasse() {
   async function onSubmit(e) {
     e.preventDefault();
     setErreur(null);
+    if (!motDePasseValide(motDePasse)) {
+      setErreur(MESSAGE_REGLES);
+      return;
+    }
     setEnCours(true);
     try {
       await confirmPasswordReset(auth, code, motDePasse);
@@ -37,8 +43,8 @@ export default function NouveauMotDePasse() {
       navigate("/tableau-de-bord", { replace: true });
     } catch (err) {
       setErreur(
-        err.code === "auth/weak-password"
-          ? "Le mot de passe doit contenir au moins 6 caractères."
+        erreurRegles(err.code)
+          ? MESSAGE_REGLES
           : err.code === "auth/expired-action-code" || err.code === "auth/invalid-action-code"
             ? "Ce lien n'est plus valide. Demandez-en un nouveau."
             : "Une erreur est survenue. Veuillez réessayer.",
@@ -75,10 +81,11 @@ export default function NouveauMotDePasse() {
                 value={motDePasse}
                 onChange={(e) => setMotDePasse(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
+                aria-describedby="regles-mdp"
               />
-              <span className="auth-form__aide">Au moins 6 caractères.</span>
+              <ExigencesMotDePasse valeur={motDePasse} id="regles-mdp" />
             </label>
             {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
             <button type="submit" className="auth-form__bouton" disabled={enCours}>

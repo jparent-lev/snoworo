@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { accepterInvitationJeune, lireInvitationJeune, resumeRegles } from "../lib/jeunes";
 import { messageServeur } from "../lib/erreurs";
 import VersionFooter from "../components/VersionFooter";
+import ExigencesMotDePasse from "../components/ExigencesMotDePasse";
+import { MESSAGE_REGLES_TU, erreurRegles, motDePasseValide } from "../lib/motDePasse";
 import "./AuthForm.css";
 
 // /jeune/rejoindre?i=…&j=… : lien d'invitation envoyé par le parent.
@@ -37,6 +39,11 @@ export default function RejoindreJeune() {
   async function rejoindre(e) {
     e.preventDefault();
     setErreur(null);
+    const nouveauCompte = !(user && (user.email ?? "").toLowerCase() === info.courriel) && !dejaCompte;
+    if (nouveauCompte && !motDePasseValide(motDePasse)) {
+      setErreur(MESSAGE_REGLES_TU);
+      return;
+    }
     setEnCours(true);
     try {
       if (!user || (user.email ?? "").toLowerCase() !== info.courriel) {
@@ -56,8 +63,8 @@ export default function RejoindreJeune() {
       setErreur(
         err.code === "auth/email-already-in-use"
           ? "Un compte existe déjà avec cette adresse : coche « J'ai déjà un compte »."
-          : err.code === "auth/weak-password"
-            ? "Le mot de passe doit contenir au moins 6 caractères."
+          : erreurRegles(err.code)
+            ? MESSAGE_REGLES_TU
             : err.code?.startsWith("auth/")
               ? "Courriel ou mot de passe incorrect."
               : (MESSAGES[messageServeur(err)] ?? messageServeur(err) ?? "Une erreur est survenue."),
@@ -86,7 +93,8 @@ export default function RejoindreJeune() {
               <>
                 <label className="auth-form__champ">
                   {dejaCompte ? "Ton mot de passe" : "Choisis un mot de passe"}
-                  <input type="password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} minLength={6} required autoComplete={dejaCompte ? "current-password" : "new-password"} />
+                  <input type="password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} minLength={dejaCompte ? undefined : 8} required autoComplete={dejaCompte ? "current-password" : "new-password"} aria-describedby={dejaCompte ? undefined : "regles-mdp"} />
+                  {!dejaCompte && <ExigencesMotDePasse valeur={motDePasse} id="regles-mdp" />}
                 </label>
                 <label className="auth-form__case">
                   <input type="checkbox" checked={dejaCompte} onChange={(e) => setDejaCompte(e.target.checked)} />

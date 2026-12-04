@@ -614,6 +614,14 @@ async function connexion(cle, largeur = 1280) {
     await p.getByLabel("Courriel").fill("leo@test.ca");
     await p.getByLabel("Mot de passe").fill("motdepasse");
     await p.waitForTimeout(2600); // un humain prend quelques secondes
+    // Règles : 8 caractères et un chiffre, cochées à mesure qu'on tape.
+    const regles = p.getByRole("list", { name: "Règles à respecter" });
+    assert.equal(await regles.locator(".exigences-mdp__ok").count(), 1, "longueur respectée, pas de chiffre");
+    await p.getByRole("button", { name: "Créer mon compte" }).click();
+    await p.getByText("Le mot de passe doit contenir au moins 8 caractères, dont un chiffre.").waitFor();
+    await assert.rejects(auth.getUserByEmail("leo@test.ca"), /no user record|not found/i, "aucun compte créé");
+    await p.getByLabel("Mot de passe").fill("motdepasse1");
+    assert.equal(await regles.locator(".exigences-mdp__ok").count(), 2);
     await p.getByRole("button", { name: "Créer mon compte" }).click();
     await p.getByRole("heading", { name: "Comment souhaitez-vous utiliser Snowro ?" }).waitFor();
     await p.getByRole("checkbox", { name: /Je veux déneiger/ }).click();
@@ -906,7 +914,7 @@ async function connexion(cle, largeur = 1280) {
     const code = new URL(await auth.generatePasswordResetLink("nora@test.ca")).searchParams.get("oobCode");
     await p.goto(`http://localhost:4190/mot-de-passe?code=${encodeURIComponent(code)}`);
     await p.getByText("Compte : nora@test.ca").waitFor({ timeout: 15000 });
-    await p.getByLabel("Nouveau mot de passe").fill("nouveaumdp");
+    await p.getByLabel("Nouveau mot de passe").fill("nouveaumdp2");
     await p.getByRole("button", { name: "Enregistrer et me connecter" }).click();
     await p.waitForURL("**/tableau-de-bord");
     await p.goto(`http://localhost:4190/mot-de-passe?code=${encodeURIComponent(code)}`);
@@ -1013,7 +1021,7 @@ async function connexion(cle, largeur = 1280) {
     await pj.goto("http://localhost:4190/jeune/rejoindre?i=invE2E&j=jetonE2E");
     await pj.getByRole("heading", { name: "Bienvenue Léo!" }).waitFor({ timeout: 15000 });
     await pj.getByText(/Pauline t'invite à déneiger avec Snowro/).waitFor();
-    await pj.getByLabel("Choisis un mot de passe").fill("motdepasse");
+    await pj.getByLabel("Choisis un mot de passe").fill("motdepasse1");
     assert.equal(await pj.getByRole("button", { name: "Créer mon accès" }).isDisabled(), true);
     await pj.getByLabel(/J'accepte ces règles/).check();
     await pj.screenshot({ path: `${D}/e2e-jeune-rejoindre-390.png`, fullPage: true });

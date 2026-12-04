@@ -4,6 +4,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "../lib/firebase";
 import VersionFooter from "../components/VersionFooter";
+import ExigencesMotDePasse from "../components/ExigencesMotDePasse";
+import { MESSAGE_REGLES, motDePasseValide } from "../lib/motDePasse";
 import "./AuthForm.css";
 import { mesurer } from "../lib/mesure";
 import { envoyerConfirmationCourriel } from "../lib/courriel";
@@ -35,6 +37,10 @@ export default function Signup() {
     if (siteWeb || Date.now() - afficheA.current < DELAI_MINIMAL_MS) {
       // Robot probable : aucun compte créé, aucune piste donnée.
       navigate("/");
+      return;
+    }
+    if (!motDePasseValide(password)) {
+      setErreur(MESSAGE_REGLES);
       return;
     }
     setEnCours(true);
@@ -84,9 +90,12 @@ export default function Signup() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            minLength={6}
+            minLength={8}
             required
+            autoComplete="new-password"
+            aria-describedby="regles-mdp"
           />
+          <ExigencesMotDePasse valeur={password} id="regles-mdp" />
         </label>
         {/* Champ piège : invisible, seul un robot le remplit. */}
         <label className="auth-form__piege" aria-hidden="true">
@@ -120,7 +129,8 @@ function traduireErreur(code) {
     case "auth/email-already-in-use":
       return "Ce courriel est déjà associé à un compte.";
     case "auth/weak-password":
-      return "Le mot de passe doit contenir au moins 6 caractères.";
+    case "auth/password-does-not-meet-requirements":
+      return MESSAGE_REGLES;
     case "auth/invalid-email":
       return "Ce courriel n'est pas valide.";
     default:
