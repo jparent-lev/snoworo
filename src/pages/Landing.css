@@ -1069,37 +1069,77 @@
   max-width: 480px;
 }
 
-.landing__profils {
+/* Profils « Pour qui ? » : une rangée de tuiles sous les deux colonnes
+   (quatre sur ordinateur, une ou deux sur téléphone). */
+.landing__profils-bloc {
+  position: relative;
+  z-index: 1;
+  margin-top: 56px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin-bottom: 26px;
+  gap: 16px;
 }
 
-.landing__profils a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.landing__profils {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
 }
 
-.landing__profils span,
-.landing__profils a {
+.landing__profils li {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  min-width: 0;
+}
+
+.landing__profils li > a,
+.landing__profils li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
   font-size: 16px;
   line-height: 1.45;
   color: var(--color-lin);
 }
 
+.landing__profils li {
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(237, 224, 204, 0.07);
+  border: 1px solid rgba(237, 224, 204, 0.16);
+}
+
+.landing__profils li > a {
+  display: flex;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.landing__deneigeur-texte .landing__chapeau {
+  margin-bottom: 28px;
+}
+
 .landing__carte-revenus-wrap {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
+}
+
+.landing__carte-revenus-wrap > * {
+  width: 100%;
+  max-width: 420px;
+}
+
+.landing__video--sous-carte {
+  margin-top: 18px;
 }
 
 .landing__carte-revenus {
   width: 100%;
-  max-width: 340px;
+  max-width: 420px;
   background: var(--color-lin);
   border-radius: 18px;
   padding: 26px;
@@ -1431,10 +1471,6 @@
   margin-top: 20px;
 }
 
-/* Section déneigeur : de l'air avant la liste des profils. */
-.landing__video--avant-liste {
-  margin-bottom: 32px;
-}
 
 
 /* Héros : « Snowro en bref » en vedette, à la place de l'illustration. */
@@ -1445,4 +1481,26 @@
 
 .landing__hero-scene .landing__hero-video:hover {
   transform: translateY(-2px) rotate(-1.2deg);
+}
+
+/* Section déneigeur : carte et vidéo alignées à droite sur ordinateur ;
+   tuiles « Pour qui ? » en rangées compactes sur téléphone. */
+@media (min-width: 761px) {
+  .landing__deneigeur .landing__carte-revenus-wrap {
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing__profils {
+    gap: 10px;
+  }
+  .landing__profils li,
+  .landing__profils li > a {
+    flex-direction: row;
+    align-items: center;
+  }
+  .landing__profils li {
+    padding: 14px 16px;
+  }
 }
