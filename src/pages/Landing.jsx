@@ -97,6 +97,11 @@ export default function Landing() {
             <a href="#comment" onClick={fermerMenu}>Comment ça marche</a>
             <a href="#tableau-de-bord" onClick={fermerMenu}>Tableau de bord</a>
             <a href="#frais" onClick={fermerMenu}>Frais</a>
+            {CarteCouverture && (
+              <a href="#carte" onClick={fermerMenu}>
+                Couverture
+              </a>
+            )}
             <a href="#deneigeur" onClick={fermerMenu}>Déneiger</a>
           </nav>
           <div className="landing__comptes">
