@@ -654,6 +654,30 @@ async function connexion(cle, largeur = 1280) {
   });
   await ctx.close();
 }
+// « Continuer avec Google » : fenêtre de l'émulateur Auth, nouveau compte.
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  pageCourante = p;
+  await test("Google : « Continuer avec Google » crée le compte, courriel confirmé, puis le choix du rôle", async () => {
+    await p.goto("http://localhost:4190/inscription");
+    const [fenetre] = await Promise.all([p.waitForEvent("popup"), p.getByRole("button", { name: "Continuer avec Google" }).click()]);
+    await fenetre.waitForLoadState();
+    await fenetre.getByText("Add new account").click();
+    await fenetre.locator("#email-input").fill("gaby.google@gmail.com");
+    await fenetre.locator("#display-name-input").fill("Gaby Google");
+    await fenetre.getByRole("button", { name: /Sign in with Google/i }).click();
+    await p.getByRole("heading", { name: "Comment souhaitez-vous utiliser Snowro ?" }).waitFor();
+    const u = await auth.getUserByEmail("gaby.google@gmail.com");
+    assert.equal(u.providerData[0].providerId, "google.com");
+    for (let i = 0; i < 50 && !(await db.doc(`users/${u.uid}`).get()).data()?.consents; i++) await p.waitForTimeout(100);
+    const fiche = (await db.doc(`users/${u.uid}`).get()).data();
+    assert.equal(fiche.displayName, "Gaby Google");
+    assert.ok(fiche.consents, "fiche complétée par onUserCreate");
+    assert.equal(await p.locator(".bandeau-courriel").count(), 0, "courriel déjà confirmé par Google");
+  });
+  await ctx.close();
+}
 {
   const { p, ctx } = await connexion("zoe", 390);
   await test("Zoé : aucune demande encore, le tableau propose la vidéo du parcours client", async () => {
