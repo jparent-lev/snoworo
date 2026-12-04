@@ -869,6 +869,68 @@
   }
 }
 
+/* Téléphone : cartes compactes, l'illustration en petit à gauche et le
+   texte à droite ; un trait relie les étapes pour garder le parcours. */
+@media (max-width: 560px) {
+  .landing__etapes-grille {
+    gap: 20px;
+  }
+
+  .landing__etape-carte {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    grid-template-areas:
+      "decor pastille"
+      "decor titre"
+      "decor texte";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: 16px;
+    row-gap: 6px;
+    padding: 16px 18px 18px;
+    border-top: 1px solid var(--color-bordure);
+    border-left: 5px solid var(--etape-teinte);
+    text-align: left;
+  }
+
+  .landing__etape-pastille {
+    grid-area: pastille;
+    justify-self: start;
+    padding: 2px 10px;
+    font-size: 11px;
+  }
+
+  .landing__etape-carte .decor-etape {
+    grid-area: decor;
+    width: 64px;
+    height: 48px;
+    margin: 4px 0 0;
+  }
+
+  .landing__etape-carte .landing__h3 {
+    grid-area: titre;
+    font-size: 19px;
+  }
+
+  .landing__etape-carte .landing__p {
+    grid-area: texte;
+    max-width: none;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .landing__etape-carte:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 49px;
+    bottom: -21px;
+    width: 2px;
+    height: 20px;
+    background: var(--color-bordure-bouton-fantome);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing__etape-carte {
     transition: none;
@@ -914,10 +976,20 @@
 }
 
 .landing__bloc-paiement-cartes {
+  --piste-debord: 28px;
+  --piste-point: var(--color-lin);
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+/* Les trois garanties : une colonne, ou une rangée à faire glisser sur
+   téléphone (PisteGlissante) qui déborde jusqu'aux bords du bloc ardoise. */
+.landing__protection-piste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .landing__mini-carte {
