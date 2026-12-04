@@ -112,7 +112,7 @@ export default function CarteCouverture() {
           [(i + 1) * pasLat, (j + 1) * pasLon],
         ]),
       ),
-      { padding: [24, 24] },
+      { padding: [24, 24], maxZoom: 12 },
     );
     return () => {
       carteRef.current = null;
@@ -131,7 +131,7 @@ export default function CarteCouverture() {
         [v.i0 * pasLat, v.j0 * pasLon],
         [(v.i1 + 1) * pasLat, (v.j1 + 1) * pasLon],
       ],
-      { padding: [24, 24] },
+      { padding: [24, 24], maxZoom: 12 },
     );
   }, [ville, donnees]);
 
