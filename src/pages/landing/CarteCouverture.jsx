@@ -9,11 +9,12 @@ import "./CarteCouverture.css";
 // déneigeurs inscrits en production le 4 décembre 2026, avec un rayon supposé
 // de 3 km. Données agrégées par scripts/simulation-couverture.mjs : des cases
 // d'environ 1 km et un niveau, jamais un compte ni une adresse.
-const NIVEAUX = [
-  { n: 1, libelle: "Couvert", couleur: "#D9A544", opacite: 0.35 },
-  { n: 2, libelle: "Bien couvert", couleur: "#C1652F", opacite: 0.42 },
-  { n: 3, libelle: "Très bien couvert", couleur: "#9E4E23", opacite: 0.58 },
-];
+// Seules les cases à portée d'au moins 2 déneigeurs sont publiées : une zone
+// couverte par un seul laisserait deviner son secteur.
+const NIVEAUX = {
+  2: { libelle: "Couvert", couleur: "#C1652F", opacite: 0.4 },
+  3: { libelle: "Bien couvert", couleur: "#9E4E23", opacite: 0.58 },
+};
 
 export default function CarteCouverture() {
   const conteneur = useRef(null);
@@ -30,7 +31,7 @@ export default function CarteCouverture() {
     }).addTo(carte);
     const groupe = L.featureGroup(
       cellules.map(([i, j, n]) => {
-        const style = NIVEAUX[n - 1];
+        const style = NIVEAUX[n];
         return L.rectangle(
           [
             [i * pasLat, j * pasLon],
@@ -62,12 +63,12 @@ export default function CarteCouverture() {
         <span className="carte-couverture__simulation">Simulation · test seulement</span>
         <h3 className="landing__h3-carte">Où nos déneigeurs de quartier se déplacent</h3>
         <p className="landing__p">
-          Chaque zone colorée est à portée d'au moins un déneigeur inscrit. Plus la couleur est foncée, plus votre
-          demande a de chances de trouver preneur vite.
+          Chaque zone colorée est à portée d'au moins deux déneigeurs inscrits. Plus la couleur est foncée, plus
+          votre demande a de chances de trouver preneur vite.
         </p>
         <ul className="carte-couverture__legende" aria-label="Légende">
-          {NIVEAUX.map((v) => (
-            <li key={v.n}>
+          {Object.entries(NIVEAUX).map(([n, v]) => (
+            <li key={n}>
               <span style={{ background: v.couleur, opacity: v.opacite + 0.25 }} aria-hidden="true" />
               {v.libelle}
             </li>
@@ -79,7 +80,7 @@ export default function CarteCouverture() {
         </p>
         <p className="carte-couverture__note">
           Données des comptes au {new Date(`${donnees.genereLe}T12:00`).toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" })}, rayon supposé de {donnees.rayonKm} km
-          autour de chaque déneigeur, cases d'environ 1 km.
+          autour de chaque déneigeur, cases d'environ 1 km à portée de 2 déneigeurs ou plus.
         </p>
       </div>
       <div ref={conteneur} className="carte-couverture__carte" role="img" aria-label="Carte des zones couvertes par les déneigeurs de quartier" />
