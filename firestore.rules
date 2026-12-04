@@ -129,6 +129,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ---- statsPubliques/couverture (carte de l'accueil) ----
+    // Cases d'environ 1 km à portée d'au moins 2 déneigeurs, sans compte ni
+    // adresse ; lisible par tous (accueil sans connexion), écrit par
+    // publierCouverture (functions/src/couverture.js).
+    match /statsPubliques/{document} {
+      allow read: if document == 'couverture';
+      allow write: if false;
+    }
+
     // ---- limitesTelephone (compteurs anti-abus des codes par texto) ----
     // Empreinte du numéro et compteur seulement ; effacés après 48 heures.
     match /limitesTelephone/{document} {

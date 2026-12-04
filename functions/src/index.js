@@ -39,6 +39,7 @@ export { purgerConservation } from "./conservation.js";
 export { relancerComptes, desabonnerRelances } from "./relancesSerie.js";
 export { fermerCompte } from "./compte.js";
 export { avertirDeneigeursNouvelleDemande } from "./alertesDemandes.js";
+export { publierCouverture } from "./couverture.js";
 export { envoyerCodeTelephone, verifierCodeTelephone, retirerTelephone } from "./telephone.js";
 export { recevoirTexteTwilio } from "./textosEntrants.js";
 export { textosCycleDemande } from "./textosCycle.js";

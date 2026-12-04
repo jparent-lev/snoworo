@@ -167,6 +167,35 @@ const visuels = {
   '04-combien-offrir': [pub({ sur: 'Autour de Québec', titre: 'Combien offrir pour un déneigement ?', visuel: `<div style="display:flex;gap:28px">${prix('Entrée simple', '25 à 35 $')}${prix('Double + balcon', '45 à 60 $')}</div>`, texte: "C'est vous qui décidez. Personne n'accepte ? Augmentez votre offre en tout temps." })],
   '05-confiance': [pub({ sur: 'Mieux que le groupe du quartier', titre: 'Vous savez avec qui vous traitez.', taille: 66, visuel: `<div style="display:flex;flex-direction:column;gap:10px">${[1,2,3].map(i => `<img src="${img(`protection${i}.png`)}" style="height:196px">`).join('')}</div>` })],
   '06-photos': [pub({ sur: 'Fini les doutes', titre: "C'est fait ? Les photos le prouvent.", taille: 60, visuel: `<div style="display:flex;align-items:center;gap:36px"><img src="${img('carte.png')}" style="height:540px;border-radius:24px"><p class="texte" style="width:360px">De 1 à 3 photos du travail terminé. Vous avez <b style="color:#3B2A1F">12 heures</b> pour confirmer ou signaler un problème.</p></div>` })],
+  '12-jeunes': [`
+    <div class="flocons"></div>
+    <div style="position:absolute;left:80px;top:72px;right:80px">
+      <div class="logo"><img src="${img('symbole.png')}"><span>snowro</span></div>
+      <div style="margin-top:34px"><span class="sur">Nouveau · 14 à 17 ans</span></div>
+      <h1 class="titre" style="font-size:70px;margin-top:12px">Votre ado veut déneiger ?<br>Vous gardez la main.</h1>
+      <p class="texte" style="margin-top:14px;font-size:30px;color:#3B2A1F">Vous fixez ses règles et êtes avisé de chaque demande.</p>
+    </div>
+    <div class="tel" style="left:295px;top:500px;width:490px">
+      <div class="tel__ile"></div>
+      <div class="tel__tete"><img src="${img('symbole.png')}"><span>snowro</span></div>
+      <div class="tel__carte">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="tel__av" style="background:#4F6B72;color:#FFFDF8">L</div>
+          <div><div class="f" style="font-weight:700;font-size:28px">Léo, 15 ans</div><span class="tel__pas tel__pas--ok" style="font-size:16px">Actif</span></div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#6B5445;letter-spacing:.06em;text-transform:uppercase;margin-top:18px">Ses règles</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+          <span class="tel__pas">7 h à 20 h</span><span class="tel__pas">1 km de la maison</span><span class="tel__pas">2 demandes par jour</span>
+        </div>
+      </div>
+      <div style="margin:16px 18px 0;background:#3B2A1F;color:#FFFDF8;border-radius:20px;padding:16px 20px;box-shadow:0 16px 30px -16px rgba(59,42,31,.7)">
+        <div style="font-weight:700;font-size:21px">Léo a accepté une demande</div>
+        <div style="font-size:19px;opacity:.88;margin-top:4px">Entrée simple · demain 16 h · 30 $</div>
+        <div style="font-size:17px;opacity:.7;margin-top:6px">Pour information : rien à faire.</div>
+      </div>
+    </div>
+    <div style="position:absolute;left:80px;bottom:64px"><span class="pastille" style="box-shadow:0 14px 30px -14px rgba(59,42,31,.7)">snowro.com</span></div>
+  `],
   '11-deglacage': [pub({ sur: 'Pluie verglaçante annoncée', titre: 'Snowro, c’est aussi<br>pour la glace.', taille: 84,
     texte: '<span style="color:#FFFDF8;font-weight:500;text-shadow:0 1px 8px rgba(30,44,48,.6)">Marches glacées, entrée en patinoire ? Publiez une demande et précisez dans la description qu’il faut déglacer.</span>',
     visuel: `<div class="tel__carte" style="margin:0;width:760px;padding:34px 38px;border:none;box-shadow:0 30px 60px -24px rgba(20,30,34,.7)">
