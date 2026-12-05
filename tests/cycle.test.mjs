@@ -918,6 +918,12 @@ await test("jeunes déneigeurs (pilote) : invitation par le parent, règles, avi
     await jn.reglerJeune.run({ auth: { uid: "parentJ" }, data: { invitationId, pause: true } });
     await demande("jC", { dateHeureSouhaitee: Timestamp.fromMillis(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 3, 15)) });
     assert.match((await echoue(accepterLeo("jC"), "failed-precondition", "pause")).message, /pause/);
+    // Retrait refusé tant qu'une demande acceptée n'est pas faite ; la pause, elle, passe.
+    await demande("jD", { dateHeureSouhaitee: demainUTC(15), statut: "matchee", deneigeurId: leo.uid });
+    assert.match((await echoue(jn.reglerJeune.run({ auth: { uid: "parentJ" }, data: { invitationId, retirer: true } }), "failed-precondition", "retrait avec engagement")).message, /Léo a une demande en cours/);
+    assert.equal((await db.doc(`users/${leo.uid}`).get()).data().jeune.retire, undefined, "rien de retiré");
+    await jn.reglerJeune.run({ auth: { uid: "parentJ" }, data: { invitationId, pause: true } });
+    await db.doc("demandes/jD").update({ statut: "faite" });
     await jn.reglerJeune.run({ auth: { uid: "parentJ" }, data: { invitationId, retirer: true } });
     const pLeo2 = (await db.doc(`users/${leo.uid}`).get()).data();
     assert.deepEqual({ r: pLeo2.role, x: pLeo2.jeune.retire }, { r: [], x: true });
