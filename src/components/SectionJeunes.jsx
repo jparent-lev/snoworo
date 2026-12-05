@@ -84,7 +84,7 @@ export default function SectionJeunes({ profile }) {
       <p className="parametres__intro">
         Projet pilote : votre jeune de 14 à 17 ans déneige près de la maison avec son propre accès. Les paiements arrivent dans
         votre compte de versement. Vous fixez ses règles une fois et vous êtes avisé à chaque demande acceptée. Comme pour tout
-        déneigeur, une demande acceptée ne s'annule pas : ajustez ses règles ou mettez-le en pause pour les prochaines.
+        déneigeur, une demande acceptée ne s'annule pas : ajustez ses règles ou mettez-le en pause pour les prochaines. Le retrait de votre accord attend que ses demandes en cours soient faites.
       </p>
       <div className="parametres__liste">
         {jeunes.map(([id, j]) => (

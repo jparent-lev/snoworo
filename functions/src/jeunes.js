@@ -251,6 +251,19 @@ export const reglerJeune = onCall({ region: REGION }, async (request) => {
   const parent = (await parentRef.get()).data() ?? {};
   const fiche = parent.jeunes?.[invitationId];
   if (!fiche) throw new HttpsError("not-found", "Jeune introuvable.");
+  // Un retrait laisserait une demande acceptée sans personne pour la faire :
+  // il attend que le jeune ait marqué faites ses demandes en cours. La pause,
+  // elle, reste permise en tout temps (elle ne bloque que les prochaines).
+  if (retirer === true && fiche.uid) {
+    const enCours = await db.collection("demandes").where("deneigeurId", "==", fiche.uid).where("statut", "==", "matchee").limit(1).get();
+    if (!enCours.empty) {
+      const prenom = fiche.prenom ?? "Votre jeune";
+      throw new HttpsError(
+        "failed-precondition",
+        `${prenom} a une demande en cours. Vous pourrez retirer votre accord quand elle sera faite. En attendant, la pause empêche d'en accepter d'autres.`,
+      );
+    }
+  }
   const maj = {};
   if (regles !== undefined) maj.regles = validerRegles(regles);
   if (pause !== undefined) maj.pause = pause === true;
